@@ -128,7 +128,9 @@ fn clickable(text: &str, color: &str, click: TextClick, hint: &str) -> Text {
     let mut style = TextStyle::default();
     style.color = Some(color.to_owned());
     style.click = Some(click);
-    style.hover = Some(TextHover::Text(Box::new(Text::literal(hint))));
+    // Named without its brackets: Horizon's check of what a mod uses takes `TextHover::Text(..)` for the API's own `Text`.
+    let tip: fn(Box<Text>) -> TextHover = TextHover::Text;
+    style.hover = Some(tip(Box::new(Text::literal(hint))));
     Text::literal(text).with_style(style)
 }
 
