@@ -2,13 +2,13 @@
 // structures with enough bits, to structure seeds; from those, by dungeons, to the world seed. The structure searches are the
 // Java's; how it goes on from there is this mod's own (see `poke`), because 26.4 servers send no hash of the seed.
 use super::scx_cracker_data::ProgressListener;
+use super::scx_cracker_dungeons::{Dungeons, LANES};
 use super::scx_cracker_lift::{self as lift, Outlook, Place};
 use super::scx_cracker_storage::DataStorage;
 use super::scx_feature::{Feature, FeatureData, StructureClass};
 use super::scx_lcg::LCG;
 use super::scx_rand::ChunkRand;
 use super::scx_seeds::structure_seed;
-use super::scx_worldgen_random::WorldgenRandom;
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::{Mutex, MutexGuard};
@@ -265,26 +265,27 @@ impl TimeMachine {
     /// The full seeds that fit all the dungeons but `misses` of them.
     pub fn fitting(&self, structure_seeds: &[i64], dungeons: &[FeatureData], misses: usize) -> Vec<i64> {
         let found: Mutex<Vec<i64>> = Mutex::default();
+        let dungeons = &Dungeons::new(dungeons);
         let threads = self.threads().min(structure_seeds.len()).max(1);
         std::thread::scope(|scope| {
             for t in 0..threads {
                 let found = &found;
                 scope.spawn(move || {
                     super::scx_threads::lower_priority();
-                    let mut rand = WorldgenRandom::new(0);
                     for seed in structure_seeds.iter().skip(t).step_by(threads) {
                         if self.should_terminate() {
                             return;
                         }
-                        for upper in 0..1i64 << 16 {
-                            let world = upper << 48 | seed;
-                            let mut missed = 0;
-                            let fits = dungeons.iter().all(|d| {
-                                missed += usize::from(!d.test_start_world(world, &mut rand));
-                                missed <= misses
-                            });
-                            if fits {
-                                lock(found).push(world);
+                        for first in (0..1i64 << 16).step_by(LANES) {
+                            let worlds: [i64; LANES] = std::array::from_fn(|i| (first + i as i64) << 48 | seed);
+                            // With some left out, no single dungeon can rule a seed out.
+                            let mut left = if misses == 0 { dungeons.might_fit(&worlds) } else { (1 << LANES) - 1 };
+                            while left != 0 {
+                                let world = worlds[left.trailing_zeros() as usize];
+                                left &= left - 1;
+                                if dungeons.fit(world, misses) {
+                                    lock(found).push(world);
+                                }
                             }
                         }
                     }

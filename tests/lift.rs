@@ -110,3 +110,47 @@ fn four_or_five_structures_and_dungeons_give_the_seed() {
         assert_eq!(*host.0.lock().unwrap(), Some(WORLD));
     }
 }
+
+/// The quick test of the search and the plain one say the same, for right seeds, wrong ones, and with some left out.
+#[test]
+fn the_quick_dungeon_test_agrees_with_the_plain_one() {
+    use mod_seedcrackerx::scx_cracker_dungeons::{Dungeons, LANES};
+    use mod_seedcrackerx::scx_worldgen_random::WorldgenRandom;
+    let features = Features::new(MCVersion::latest());
+    let data: Vec<FeatureData> = DUNGEONS.iter().map(|(x, y, z)| mod_seedcrackerx::scx_save::read(&format!("dungeon;{x};{y};{z}"), &features).unwrap()).collect();
+    let mut rand = WorldgenRandom::new(0);
+    let (mut yes, mut no, mut maybe) = (0, 0, 0);
+    // Where random worlds put their dungeons, asked of that world and of another.
+    for n in 1..60_000i64 {
+        let world = n.wrapping_mul(0x5851F42D4C957F2D);
+        let (cx, cz) = ((n % 977) as i32 - 488, (n % 1013) as i32 - 506);
+        let deep = n % 2 == 0;
+        let seed = rand.set_decoration_seed(world, cx << 4, cz << 4);
+        rand.set_feature_seed(seed, if deep { 3 } else { 2 }, 3);
+        for _ in 0..n % 4 {
+            for bound in [16, 16, if deep { 58 } else { 320 }, 2, 2] {
+                rand.next_int_bound(bound);
+            }
+        }
+        let (x, z) = (rand.next_int_bound(16), rand.next_int_bound(16));
+        let y = if deep { rand.next_int_bound(58) - 58 } else { rand.next_int_bound(320) };
+        let (x, z) = ((cx << 4) + x, (cz << 4) + z);
+        let d = if deep { FeatureData::deep_dungeon(features.deep_dungeon.as_ref().unwrap(), x, y, z, None) } else { FeatureData::dungeon(features.dungeon.as_ref().unwrap(), x, y, z, None, None, None, None) };
+        for w in [world, world ^ 1] {
+            let plain = d.test_start_world(w, &mut rand);
+            if plain { yes += 1 } else { no += 1 }
+            let quick = Dungeons::new(std::slice::from_ref(&d));
+            assert_eq!(quick.fit(w, 0), plain, "{w} {cx} {cz} {deep}");
+            // Side by side, in any place among the others, it is never passed over.
+            let at = n as usize % LANES;
+            let lanes: [i64; LANES] = std::array::from_fn(|i| w ^ (i as i64 ^ at as i64) << 40);
+            let might = quick.might_fit(&lanes);
+            assert!(!plain || might >> at & 1 == 1, "{w} {cx} {cz} {deep}");
+            maybe += might.count_ones();
+        }
+    }
+    assert!(yes > 50_000 && no > 50_000, "{yes} {no}");
+    assert!(maybe < 100_000, "{maybe} of a million: too many are left to the exact test");
+    let all = Dungeons::new(&data);
+    assert!(all.fit(WORLD, 0) && !all.fit(WORLD + 1, 0) && all.fit(WORLD + 1, data.len()));
+}

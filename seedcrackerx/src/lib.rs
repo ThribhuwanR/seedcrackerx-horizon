@@ -33,6 +33,8 @@ pub mod scx_features;
 
 #[path = "cracker/data.rs"]
 pub mod scx_cracker_data;
+#[path = "cracker/dungeons.rs"]
+pub mod scx_cracker_dungeons;
 #[path = "cracker/lift.rs"]
 pub mod scx_cracker_lift;
 #[path = "cracker/storage.rs"]
