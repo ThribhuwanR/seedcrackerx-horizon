@@ -4,12 +4,12 @@
 #[path = "generated.rs"]
 mod g;
 use g::*;
-use mod_seedcrackerx::scx_cracker_storage::DataStorage;
-use mod_seedcrackerx::scx_dimension::Dimension;
-use mod_seedcrackerx::scx_features::Features;
-use mod_seedcrackerx::scx_finder::{FinderContext, FinderControl, SearchPositions};
-use mod_seedcrackerx::scx_scanner::{bit, Message, Scanner, Setup, SIGNATURES};
-use mod_seedcrackerx::scx_version::MCVersion;
+use mod_seedcrackerx_continued::scx_cracker_storage::DataStorage;
+use mod_seedcrackerx_continued::scx_dimension::Dimension;
+use mod_seedcrackerx_continued::scx_features::Features;
+use mod_seedcrackerx_continued::scx_finder::{FinderContext, FinderControl, SearchPositions};
+use mod_seedcrackerx_continued::scx_scanner::{bit, Message, Scanner, Setup, SIGNATURES};
+use mod_seedcrackerx_continued::scx_version::MCVersion;
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::Arc;

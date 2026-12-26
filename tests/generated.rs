@@ -1,17 +1,17 @@
 // Real terrain: chunks made by Horizon's own generator (its `world_probe chunk_dump`, which is checked against the Java game)
 // from a known seed, handed to the scanner as the game would. Needs files made from the game's own data, so it is not run by
 // default: SCX_STATES names the block states file, SCX_DUMPS a folder of `<seed>.txt` dumps with `<seed>.scan` beside each.
-use mod_seedcrackerx::scx_cracker_data::Host;
-use mod_seedcrackerx::scx_cracker_storage::DataStorage;
-use mod_seedcrackerx::scx_dimension::Dimension;
-use mod_seedcrackerx::scx_feature::Feature;
-use mod_seedcrackerx::scx_features::Features;
-use mod_seedcrackerx::scx_finder::{FinderContext, FinderControl, SearchPositions};
-use mod_seedcrackerx::scx_scanner::{bit, Message, Scanner, Setup, SIGNATURES};
-use mod_seedcrackerx::scx_snapshot::{Chunk, Section};
-use mod_seedcrackerx::scx_version::MCVersion;
-use mod_seedcrackerx::scx_wait::Progress;
-use mod_seedcrackerx::scx_worldgen_random::WorldgenRandom;
+use mod_seedcrackerx_continued::scx_cracker_data::Host;
+use mod_seedcrackerx_continued::scx_cracker_storage::DataStorage;
+use mod_seedcrackerx_continued::scx_dimension::Dimension;
+use mod_seedcrackerx_continued::scx_feature::Feature;
+use mod_seedcrackerx_continued::scx_features::Features;
+use mod_seedcrackerx_continued::scx_finder::{FinderContext, FinderControl, SearchPositions};
+use mod_seedcrackerx_continued::scx_scanner::{bit, Message, Scanner, Setup, SIGNATURES};
+use mod_seedcrackerx_continued::scx_snapshot::{Chunk, Section};
+use mod_seedcrackerx_continued::scx_version::MCVersion;
+use mod_seedcrackerx_continued::scx_wait::Progress;
+use mod_seedcrackerx_continued::scx_worldgen_random::WorldgenRandom;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::{BufRead, BufReader};
 use std::sync::atomic::AtomicUsize;
@@ -169,7 +169,7 @@ fn the_seed_of_generated_terrain_is_found() {
         println!("   dungeons: {}, {} where the seed puts them", dungeons.len(), dungeons.iter().filter(|d| d.test_start_world(seed, &mut rand)).count());
         if std::env::var_os("SCX_PRINT").is_some() {
             for d in &dungeons {
-                println!("     {}", mod_seedcrackerx::scx_save::line(d).unwrap());
+                println!("     {}", mod_seedcrackerx_continued::scx_save::line(d).unwrap());
             }
         }
         let p = Progress::of(&storage);

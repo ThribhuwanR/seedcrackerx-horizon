@@ -88,24 +88,24 @@ fn setting(registrar: &mut dyn Registrar, mut spec: SettingSpec) {
     }
     // A refused setting reads as its default.
     if registrar.register_setting(spec).is_ok() && in_group {
-        let _ = registrar.categorize_setting(&key, "seedcrackerx.setting.find");
+        let _ = registrar.categorize_setting(&key, "seedcrackerx_continued.setting.find");
     }
 }
 
 fn toggle(key: &str, default: bool) -> SettingSpec {
-    SettingSpec::toggle(key, format!("seedcrackerx.setting.{key}"), default)
+    SettingSpec::toggle(key, format!("seedcrackerx_continued.setting.{key}"), default)
 }
 
 #[mod_api::horizon_mod]
 impl Hooks for SeedCracker {
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
         setting(registrar, toggle("active", true));
-        let options = ["off", "on", "xray"].map(|o| format!("seedcrackerx.setting.render.{o}")).to_vec();
-        setting(registrar, SettingSpec::choice("render", "seedcrackerx.setting.render", options, 2));
-        let distances = ["64", "128", "256", "all"].map(|o| format!("seedcrackerx.setting.distance.{o}")).to_vec();
-        setting(registrar, SettingSpec::choice("distance", "seedcrackerx.setting.distance", distances, 1));
-        let speeds = ["gentle", "fast"].map(|o| format!("seedcrackerx.setting.search.{o}")).to_vec();
-        setting(registrar, SettingSpec::choice("search", "seedcrackerx.setting.search", speeds, 0));
+        let options = ["off", "on", "xray"].map(|o| format!("seedcrackerx_continued.setting.render.{o}")).to_vec();
+        setting(registrar, SettingSpec::choice("render", "seedcrackerx_continued.setting.render", options, 2));
+        let distances = ["64", "128", "256", "all"].map(|o| format!("seedcrackerx_continued.setting.distance.{o}")).to_vec();
+        setting(registrar, SettingSpec::choice("distance", "seedcrackerx_continued.setting.distance", distances, 1));
+        let speeds = ["gentle", "fast"].map(|o| format!("seedcrackerx_continued.setting.search.{o}")).to_vec();
+        setting(registrar, SettingSpec::choice("search", "seedcrackerx_continued.setting.search", speeds, 0));
         setting(registrar, toggle("debug", false));
         for t in FinderType::ALL {
             setting(registrar, toggle(&t.setting(), true));

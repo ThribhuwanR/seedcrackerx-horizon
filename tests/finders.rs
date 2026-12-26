@@ -1,16 +1,16 @@
 // The finders against a made-up world: a structure's blocks are put in the world where the structure would be, a chunk is
 // handed to the finder, and the data it gives the storage must be the structure's.
-use mod_seedcrackerx::scx_cracker_data::Host;
-use mod_seedcrackerx::scx_cracker_storage::DataStorage;
-use mod_seedcrackerx::scx_dimension::Dimension;
-use mod_seedcrackerx::scx_feature::{Detail, Feature};
-use mod_seedcrackerx::scx_features::Features;
-use mod_seedcrackerx::scx_finder::{Finder, FinderContext, SearchPositions, TRIAL_CHAMBERS_SIZE};
-use mod_seedcrackerx::scx_finder_piece::{PieceFinder, PieceKind};
-use mod_seedcrackerx::scx_finder_structures as dsl;
-use mod_seedcrackerx::scx_finders::{BuriedTreasureFinder, IglooFinder, ShipwreckFinder, TempleFinder, TrialChambersFinder};
-use mod_seedcrackerx::scx_level::{BlockPos, ChunkPos, Direction, Level};
-use mod_seedcrackerx::scx_version::MCVersion;
+use mod_seedcrackerx_continued::scx_cracker_data::Host;
+use mod_seedcrackerx_continued::scx_cracker_storage::DataStorage;
+use mod_seedcrackerx_continued::scx_dimension::Dimension;
+use mod_seedcrackerx_continued::scx_feature::{Detail, Feature};
+use mod_seedcrackerx_continued::scx_features::Features;
+use mod_seedcrackerx_continued::scx_finder::{Finder, FinderContext, SearchPositions, TRIAL_CHAMBERS_SIZE};
+use mod_seedcrackerx_continued::scx_finder_piece::{PieceFinder, PieceKind};
+use mod_seedcrackerx_continued::scx_finder_structures as dsl;
+use mod_seedcrackerx_continued::scx_finders::{BuriedTreasureFinder, IglooFinder, ShipwreckFinder, TempleFinder, TrialChambersFinder};
+use mod_seedcrackerx_continued::scx_level::{BlockPos, ChunkPos, Direction, Level};
+use mod_seedcrackerx_continued::scx_version::MCVersion;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 

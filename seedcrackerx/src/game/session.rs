@@ -21,7 +21,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-pub const ID: &str = "seedcrackerx";
+pub const ID: &str = "seedcrackerx_continued";
 
 pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
@@ -196,6 +196,16 @@ pub fn alpha(away: f64, distance: f64) -> Option<u32> {
     }
     let part = if distance.is_finite() { ((distance - away) / (distance * 0.5)).min(1.0) } else { 1.0 };
     Some((part * 255.0) as u32).filter(|a| *a > 8)
+}
+
+/// How the boxes are drawn. Through walls only in a world this game hosts: on a server they are hidden behind blocks, whatever the
+/// setting says.
+pub fn depth(render: Render, own_world: bool) -> Option<WorldDepth> {
+    match render {
+        Render::Off => None,
+        Render::Xray if own_world => Some(WorldDepth::ThroughWalls),
+        Render::On | Render::Xray => Some(WorldDepth::Tested),
+    }
 }
 
 /// How far a point is from a box, whose own size can be large.
@@ -494,11 +504,8 @@ impl Session {
     }
 
     fn outline(&self, host: &dyn ClientHost) {
-        let depth = match self.settings.render {
-            Render::Off => None,
-            Render::On => Some(WorldDepth::Tested),
-            Render::Xray => Some(WorldDepth::ThroughWalls),
-        };
+        let own = host.client_session().client_server().is_some_and(|s| s.save_folder.is_some());
+        let depth = depth(self.settings.render, own);
         let place = host.client_session().client_level().map(|l| dimension_of(l.dimension_id())).zip(host.local_player().and_then(|p| p.entity().position(host)));
         let mut lines = Vec::new();
         if let (Some(depth), Some((dimension, at)), true) = (depth, place, self.settings.active) {

@@ -1,10 +1,10 @@
-use mod_seedcrackerx::scx_feature::{DecoratorClass, Feature, FeatureData, Structure, StructureClass};
-use mod_seedcrackerx::scx_lcg::LCG;
-use mod_seedcrackerx::scx_rand::{ChunkRand, JRand};
-use mod_seedcrackerx::scx_seeds::{pillar_seed, structure_seed, world_seed};
-use mod_seedcrackerx::scx_sha256;
-use mod_seedcrackerx::scx_version::{MCVersion, VersionMap};
-use mod_seedcrackerx::scx_worldgen_random::WorldgenRandom;
+use mod_seedcrackerx_continued::scx_feature::{DecoratorClass, Feature, FeatureData, Structure, StructureClass};
+use mod_seedcrackerx_continued::scx_lcg::LCG;
+use mod_seedcrackerx_continued::scx_rand::{ChunkRand, JRand};
+use mod_seedcrackerx_continued::scx_seeds::{pillar_seed, structure_seed, world_seed};
+use mod_seedcrackerx_continued::scx_sha256;
+use mod_seedcrackerx_continued::scx_version::{MCVersion, VersionMap};
+use mod_seedcrackerx_continued::scx_worldgen_random::WorldgenRandom;
 use std::sync::Arc;
 
 fn hex(bytes: &[u8]) -> String {
@@ -148,7 +148,7 @@ fn dungeons_are_where_the_game_puts_them() {
         (-4172144997902289642, &[(1560, 26, 758), (1566, -4, 320), (-205, -10, 498), (24, -40, -92), (103, -15, 116), (107, -8, 143), (446, -16, -213), (435, -2, -183)]),
         (8675309123456789, &[(79, 15, 51), (103, 108, 36), (-1187, -42, -1838), (132, -20, 158), (283, 36, -1704), (261, 17, -1685), (295, 63, -1413), (-504, -8, 205)]),
     ];
-    let features = mod_seedcrackerx::scx_features::Features::new(MCVersion::latest());
+    let features = mod_seedcrackerx_continued::scx_features::Features::new(MCVersion::latest());
     let (upper, deep) = (features.dungeon.unwrap(), features.deep_dungeon.unwrap());
     let mut rand = WorldgenRandom::new(0);
     for (seed, dungeons) in worlds {
@@ -213,19 +213,19 @@ fn structure_configs_follow_the_version() {
 
 #[test]
 fn decorators_exist_by_version() {
-    use mod_seedcrackerx::scx_feature::Decorator;
+    use mod_seedcrackerx_continued::scx_feature::Decorator;
     assert!(Decorator::new(DecoratorClass::Dungeon, MCVersion::v1_12_2).is_none());
     let d = Decorator::new(DecoratorClass::Dungeon, MCVersion::v1_16_5).unwrap();
     // 1.16: step 3, index 2, but 3 and 3 in the desert and the swamp.
     assert_eq!((d.get_step(None), d.get_index(None)), (3, 2));
-    assert_eq!((d.get_step(Some(mod_seedcrackerx::scx_biome::biomes::DESERT)), d.get_index(Some(mod_seedcrackerx::scx_biome::biomes::DESERT))), (3, 3));
+    assert_eq!((d.get_step(Some(mod_seedcrackerx_continued::scx_biome::biomes::DESERT)), d.get_index(Some(mod_seedcrackerx_continued::scx_biome::biomes::DESERT))), (3, 3));
     let d = Decorator::new(DecoratorClass::Dungeon, MCVersion::latest()).unwrap();
     assert_eq!((d.get_step(None), d.get_index(None)), (3, 2));
 }
 
 #[test]
 fn outlines_leave_room_for_other_mods() {
-    use mod_seedcrackerx::scx_session::share;
+    use mod_seedcrackerx_continued::scx_session::share;
     assert_eq!(share(1200, 0, 4096), 1200);
     // Another mod has nearly filled the view: whole boxes only, and half of the rest stays free.
     assert_eq!(share(1200, 4000, 4096), 48);
@@ -235,7 +235,7 @@ fn outlines_leave_room_for_other_mods() {
 
 #[test]
 fn outlines_fade_with_distance() {
-    use mod_seedcrackerx::scx_session::{alpha, away};
+    use mod_seedcrackerx_continued::scx_session::{alpha, away};
     assert_eq!(alpha(10.0, 128.0), Some(255));
     assert!(alpha(100.0, 128.0).is_some_and(|a| a < 120));
     assert_eq!(alpha(129.0, 128.0), None);
@@ -243,4 +243,14 @@ fn outlines_fade_with_distance() {
     // Measured to the box, not its middle.
     assert_eq!(away([0.0, 0.0, 0.0], [3.0, 0.0, 4.0], [50.0, 9.0, 60.0]), 5.0);
     assert_eq!(away([5.0, 5.0, 5.0], [0.0; 3], [9.0; 3]), 0.0);
+}
+
+#[test]
+fn outlines_go_through_walls_only_in_own_worlds() {
+    use mod_seedcrackerx_continued::scx_session::{depth, Render};
+    let shown = |r, own| format!("{:?}", depth(r, own));
+    assert_eq!(shown(Render::Xray, true), "Some(ThroughWalls)");
+    assert_eq!(shown(Render::Xray, false), "Some(Tested)");
+    assert_eq!(shown(Render::On, true), "Some(Tested)");
+    assert_eq!(shown(Render::Off, true), "None");
 }

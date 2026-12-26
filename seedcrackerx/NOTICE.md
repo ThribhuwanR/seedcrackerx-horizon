@@ -25,5 +25,5 @@ Mojang or by Microsoft, and it contains no code, assets or data from Minecraft.
 
 ---
 
-Version 0.3.0 (Horizon 26.4.1) changes the files of luhnox/horizon-seedcrackerx 0.2.3; the changes are listed in README.md and are
+SeedCrackerX Continued (from version 0.3.0, for Horizon 26.4.1) changes the files of luhnox/horizon-seedcrackerx 0.2.3; the changes are listed in README.md and are
 under the same MIT license.

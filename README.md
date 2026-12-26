@@ -1,6 +1,9 @@
-# SeedCrackerX for Horizon 26.4
+# SeedCrackerX Continued
 
-Works out a world's seed from the structures and dungeons in the chunks your client was sent.
+Works out a world's seed from the structures and dungeons in the chunks your client was sent. For Horizon, Minecraft 26.4.1.
+
+> **Playing on a server?** Some servers do not allow seed crackers, and an anticheat may react to them. Check the server's rules first.
+> Outlines never go through walls on servers, only in worlds you host.
 
 A port of [SeedCrackerX](https://github.com/19MisterX98/SeedcrackerX) 2.16.2, built on
 [luhnox/horizon-seedcrackerx](https://github.com/luhnox/horizon-seedcrackerx) 0.2.3 (both MIT, see `NOTICE.md`).
@@ -12,7 +15,7 @@ Much of the logic is theirs, and a good part is new here: finding seeds on 26.4,
 
 - **Finds the seed of the world you are in**, in single player and on servers. You only explore; it searches by itself.
 - **Works on Minecraft 26.4**, where servers no longer send what other seed crackers need.
-- **Outlines what it finds**, through walls if you like: shipwrecks, trial chambers, dungeons and more. It goes on after the seed is
+- **Outlines what it finds**, through walls in single player and worlds you host: shipwrecks, trial chambers, dungeons and more. It goes on after the seed is
   found.
 - **Tells you what is still missing**, for example "Need about 2 more structures".
 - **Remembers the seed** of each world and server, so it is there when you come back.
@@ -51,7 +54,7 @@ It only works while the game is not paused. If you fly past a structure very fas
 ## Install
 
 In the Horizon launcher, open **Mods**, choose **Add from GitHub**, paste this repository's address, then press **Build**. Or put
-a packed `seedcrackerx.hmod` in the instance's `horizon-native-mods` folder, restart the launcher and press **Build**.
+a packed `seedcrackerx_continued-<version>.hmod` in the instance's `horizon-native-mods` folder, restart the launcher and press **Build**.
 
 It is a native mod: it runs with your rights, so read the source first. Many servers do not allow mods like this.
 
@@ -109,7 +112,7 @@ A world is known by the name of its folder, a server by its address.
 | `/seedcracker` | What was found, and what to look for next |
 | `/seedcracker seed check` | Checks the saved seed, and starts over if the world changed |
 | `/seedcracker cracker ON` / `OFF` | Turns searching on or off |
-| `/seedcracker render outlines OFF` / `ON` / `XRAY` | Outlines: none, hidden behind blocks, or through walls |
+| `/seedcracker render outlines OFF` / `ON` / `XRAY` | Outlines: none, hidden behind blocks, or through walls (on servers always hidden behind blocks) |
 | `/seedcracker render distance 64` / `128` / `256` / `ALL` | How far away outlines are drawn |
 | `/seedcracker finder` | Lists what is looked for |
 | `/seedcracker finder type <NAME> ON` / `OFF` | Turns one kind of structure on or off |
@@ -122,7 +125,7 @@ The same settings are in Options > Mods.
 ## What it touches
 
 - **Network:** nothing. The online seed database of the original is not in this version.
-- **Files:** its settings, and `horizon-mod-data/seedcrackerx/found/`, one small text file for each world, with the seed
+- **Files:** its settings, and `horizon-mod-data/seedcrackerx_continued/found/`, one small text file for each world, with the seed
   and the places of what was found.
 - **The game:** only the public mod API, no mixins. It never asks the game for the seed, in single player either.
 - **Load:** one low-priority thread reads chunks, and a search uses one more. **Seed search: Fast** in the settings uses

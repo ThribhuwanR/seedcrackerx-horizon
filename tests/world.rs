@@ -1,23 +1,23 @@
 // The whole mod but the game: a world is made from a known seed (each structure's own blocks where the seed puts it, dungeons
 // where the full seed puts them), cut into chunks the way the game hands them over, and given to the scanner. The seed that
 // comes out must be the one that went in. The seed itself is never given to the mod.
-use mod_seedcrackerx::scx_cracker_data::Host;
-use mod_seedcrackerx::scx_cracker_storage::DataStorage;
-use mod_seedcrackerx::scx_dimension::Dimension;
-use mod_seedcrackerx::scx_feature::{Feature, StructureClass, Structure};
-use mod_seedcrackerx::scx_features::Features;
-use mod_seedcrackerx::scx_finder::{FinderContext, FinderControl, SearchPositions, TRIAL_CHAMBERS_SIZE};
-use mod_seedcrackerx::scx_finder_piece::{PieceFinder, PieceKind};
-use mod_seedcrackerx::scx_finder_structures as dsl;
-use mod_seedcrackerx::scx_known::{self as known, Book, Verdict};
-use mod_seedcrackerx::scx_level::{BlockPos, Direction};
-use mod_seedcrackerx::scx_rand::ChunkRand;
-use mod_seedcrackerx::scx_save as save;
-use mod_seedcrackerx::scx_scanner::{bit, Kinds, Message, Scanner, Setup, SIGNATURES};
-use mod_seedcrackerx::scx_snapshot::{Chunk, Section};
-use mod_seedcrackerx::scx_version::MCVersion;
-use mod_seedcrackerx::scx_wait::Progress;
-use mod_seedcrackerx::scx_worldgen_random::WorldgenRandom;
+use mod_seedcrackerx_continued::scx_cracker_data::Host;
+use mod_seedcrackerx_continued::scx_cracker_storage::DataStorage;
+use mod_seedcrackerx_continued::scx_dimension::Dimension;
+use mod_seedcrackerx_continued::scx_feature::{Feature, StructureClass, Structure};
+use mod_seedcrackerx_continued::scx_features::Features;
+use mod_seedcrackerx_continued::scx_finder::{FinderContext, FinderControl, SearchPositions, TRIAL_CHAMBERS_SIZE};
+use mod_seedcrackerx_continued::scx_finder_piece::{PieceFinder, PieceKind};
+use mod_seedcrackerx_continued::scx_finder_structures as dsl;
+use mod_seedcrackerx_continued::scx_known::{self as known, Book, Verdict};
+use mod_seedcrackerx_continued::scx_level::{BlockPos, Direction};
+use mod_seedcrackerx_continued::scx_rand::ChunkRand;
+use mod_seedcrackerx_continued::scx_save as save;
+use mod_seedcrackerx_continued::scx_scanner::{bit, Kinds, Message, Scanner, Setup, SIGNATURES};
+use mod_seedcrackerx_continued::scx_snapshot::{Chunk, Section};
+use mod_seedcrackerx_continued::scx_version::MCVersion;
+use mod_seedcrackerx_continued::scx_wait::Progress;
+use mod_seedcrackerx_continued::scx_worldgen_random::WorldgenRandom;
 use std::collections::{BTreeSet, HashMap};
 use std::sync::atomic::AtomicUsize;
 use std::sync::{Arc, Mutex};
@@ -296,7 +296,7 @@ fn a_world_whose_dungeons_are_of_another_seed_gives_nothing() {
 
 #[test]
 fn what_was_found_is_read_back_from_its_file() {
-    use mod_seedcrackerx::scx_save as save;
+    use mod_seedcrackerx_continued::scx_save as save;
     let r = play(&build(SEEDS[1], &Plan { huts: 2, temples: 1, treasures: 1, trials: 1, dungeons: 2 }));
     let features = Features::new(MCVersion::latest());
     let lines: Vec<String> = r.storage.base_data().iter().filter_map(save::line).collect();
@@ -315,7 +315,7 @@ fn one_wrong_structure_does_not_hide_the_seed() {
     let features = Features::new(MCVersion::latest());
     let host = Arc::new(TestHost::default());
     let storage = DataStorage::new(host.clone());
-    let wrong = mod_seedcrackerx::scx_feature::FeatureData::structure(features.structures().find(|f| f.name() == "shipwreck").unwrap(), 501, 502);
+    let wrong = mod_seedcrackerx_continued::scx_feature::FeatureData::structure(features.structures().find(|f| f.name() == "shipwreck").unwrap(), 501, 502);
     let poke = |d| storage.add_base_data(d, Arc::new(|s: &DataStorage| s.get_time_machine().poke(s, None)));
     poke(wrong);
     for d in r.storage.base_data() {

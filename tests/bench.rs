@@ -1,10 +1,10 @@
 // Benchmarks: cargo test --release --test bench -- --ignored --nocapture --test-threads 1
-use mod_seedcrackerx::scx_cracker_lift::search;
-use mod_seedcrackerx::scx_cracker_time_machine::TimeMachine;
-use mod_seedcrackerx::scx_feature::FeatureData;
-use mod_seedcrackerx::scx_features::Features;
-use mod_seedcrackerx::scx_save as save;
-use mod_seedcrackerx::scx_version::MCVersion;
+use mod_seedcrackerx_continued::scx_cracker_lift::search;
+use mod_seedcrackerx_continued::scx_cracker_time_machine::TimeMachine;
+use mod_seedcrackerx_continued::scx_feature::FeatureData;
+use mod_seedcrackerx_continued::scx_features::Features;
+use mod_seedcrackerx_continued::scx_save as save;
+use mod_seedcrackerx_continued::scx_version::MCVersion;
 use std::time::Instant;
 
 const WORLD: i64 = -2305637801514374855;
@@ -53,7 +53,7 @@ fn dungeons() {
 #[test]
 #[ignore = "a benchmark"]
 fn joining() {
-    use mod_seedcrackerx::scx_finder::SearchPositions;
+    use mod_seedcrackerx_continued::scx_finder::SearchPositions;
     time("join, features", || (0..100).map(|_| Features::new(MCVersion::latest()).structures().count()).sum());
     time("join, search positions times 100", || (0..100).map(|_| SearchPositions::reload_height(-64, 320).height_context.get_height() as usize).sum());
 }
@@ -62,11 +62,11 @@ fn joining() {
 #[test]
 #[ignore = "a benchmark"]
 fn on_the_game_thread() {
-    use mod_seedcrackerx::scx_cracker_data::Host;
-    use mod_seedcrackerx::scx_cracker_storage::DataStorage;
-    use mod_seedcrackerx::scx_known::Book;
-    use mod_seedcrackerx::scx_snapshot::Section;
-    use mod_seedcrackerx::scx_wait::Progress;
+    use mod_seedcrackerx_continued::scx_cracker_data::Host;
+    use mod_seedcrackerx_continued::scx_cracker_storage::DataStorage;
+    use mod_seedcrackerx_continued::scx_known::Book;
+    use mod_seedcrackerx_continued::scx_snapshot::Section;
+    use mod_seedcrackerx_continued::scx_wait::Progress;
     use std::sync::Arc;
     // A chunk as the game gives it: 24 sections, of up to forty kinds of blocks each.
     let palette: Vec<String> = (0..40).map(|i| format!("minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false,n={i}]")).collect();

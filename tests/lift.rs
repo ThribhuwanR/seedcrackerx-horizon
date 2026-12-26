@@ -1,11 +1,11 @@
 // The search from structures: that it agrees with the library's own test, finds the seed from few and mixed structures, and
 // takes no longer than it says.
-use mod_seedcrackerx::scx_cracker_lift::{search, Outlook, Place};
-use mod_seedcrackerx::scx_cracker_time_machine::TimeMachine;
-use mod_seedcrackerx::scx_feature::{Feature, FeatureData};
-use mod_seedcrackerx::scx_features::Features;
-use mod_seedcrackerx::scx_rand::ChunkRand;
-use mod_seedcrackerx::scx_version::MCVersion;
+use mod_seedcrackerx_continued::scx_cracker_lift::{search, Outlook, Place};
+use mod_seedcrackerx_continued::scx_cracker_time_machine::TimeMachine;
+use mod_seedcrackerx_continued::scx_feature::{Feature, FeatureData};
+use mod_seedcrackerx_continued::scx_features::Features;
+use mod_seedcrackerx_continued::scx_rand::ChunkRand;
+use mod_seedcrackerx_continued::scx_version::MCVersion;
 use std::time::Instant;
 
 fn finds(lines: &[(&str, i32, i32)]) -> Vec<FeatureData> {
@@ -74,7 +74,7 @@ fn few_finds_are_enough_and_in_time() {
 const DUNGEONS: [(i32, i32, i32); 12] = [(-106, -8, -44), (-117, -23, 84), (-11, -25, 1574), (-73, 11, 903), (138, 37, 33), (228, 43, 13), (305, 1, 1021), (331, 30, 1168), (4, 20, 219), (239, -54, 748), (344, -18, 1098), (20, -6, 209)];
 
 struct Quiet(std::sync::Mutex<Option<i64>>);
-impl mod_seedcrackerx::scx_cracker_data::Host for Quiet {
+impl mod_seedcrackerx_continued::scx_cracker_data::Host for Quiet {
     fn tell(&self, m: &str) {
         println!("  {m}");
     }
@@ -93,14 +93,14 @@ impl mod_seedcrackerx::scx_cracker_data::Host for Quiet {
 #[test]
 #[ignore = "slow without --release"]
 fn four_or_five_structures_and_dungeons_give_the_seed() {
-    use mod_seedcrackerx::scx_cracker_storage::DataStorage;
+    use mod_seedcrackerx_continued::scx_cracker_storage::DataStorage;
     use std::sync::Arc;
     let features = Features::new(MCVersion::latest());
     for n in [4, 5] {
         let host = Arc::new(Quiet(Default::default()));
         let storage = DataStorage::new(host.clone());
-        let dungeons = DUNGEONS.iter().map(|(x, y, z)| mod_seedcrackerx::scx_save::read(&format!("dungeon;{x};{y};{z}"), &features).unwrap());
-        let structures = FOUND[..n].iter().map(|(name, x, z)| mod_seedcrackerx::scx_save::read(&format!("{name};{x};{z}"), &features).unwrap());
+        let dungeons = DUNGEONS.iter().map(|(x, y, z)| mod_seedcrackerx_continued::scx_save::read(&format!("dungeon;{x};{y};{z}"), &features).unwrap());
+        let structures = FOUND[..n].iter().map(|(name, x, z)| mod_seedcrackerx_continued::scx_save::read(&format!("{name};{x};{z}"), &features).unwrap());
         for d in dungeons.chain(structures) {
             storage.add_base_data(d, Arc::new(|s: &DataStorage| s.get_time_machine().poke(s, None)));
         }
@@ -117,10 +117,10 @@ fn four_or_five_structures_and_dungeons_give_the_seed() {
 /// The quick test of the search and the plain one say the same, for right seeds, wrong ones, and with some left out.
 #[test]
 fn the_quick_dungeon_test_agrees_with_the_plain_one() {
-    use mod_seedcrackerx::scx_cracker_dungeons::{Dungeons, LANES};
-    use mod_seedcrackerx::scx_worldgen_random::WorldgenRandom;
+    use mod_seedcrackerx_continued::scx_cracker_dungeons::{Dungeons, LANES};
+    use mod_seedcrackerx_continued::scx_worldgen_random::WorldgenRandom;
     let features = Features::new(MCVersion::latest());
-    let data: Vec<FeatureData> = DUNGEONS.iter().map(|(x, y, z)| mod_seedcrackerx::scx_save::read(&format!("dungeon;{x};{y};{z}"), &features).unwrap()).collect();
+    let data: Vec<FeatureData> = DUNGEONS.iter().map(|(x, y, z)| mod_seedcrackerx_continued::scx_save::read(&format!("dungeon;{x};{y};{z}"), &features).unwrap()).collect();
     let mut rand = WorldgenRandom::new(0);
     let (mut yes, mut no, mut maybe) = (0, 0, 0);
     // Where random worlds put their dungeons, asked of that world and of another.

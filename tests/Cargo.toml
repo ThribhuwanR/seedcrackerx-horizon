@@ -12,7 +12,7 @@ test = false
 doctest = false
 
 [dev-dependencies]
-mod-seedcrackerx = { path = "../seedcrackerx" }
+mod-seedcrackerx-continued = { path = "../seedcrackerx" }
 
 # The search goes through millions of seeds, so it needs an optimised build.
 [profile.test]

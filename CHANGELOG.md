@@ -1,5 +1,11 @@
 # What changed
 
+## 0.5.0 (27 December 2026)
+
+- New name: **SeedCrackerX Continued**. Horizon sees it as a new mod, so remove the old one. To keep saved seeds, rename the folder
+  `horizon-mod-data/seedcrackerx` to `seedcrackerx_continued` while the game is closed.
+- On servers, outlines are hidden behind blocks. Through walls still works in single player and worlds you host.
+
 ## 0.4.2 (26 December 2026)
 
 - Easier on the PC: a search now keeps one processor thread busy, not two. **Seed search: Fast** in the settings brings the second one back.

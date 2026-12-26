@@ -1,6 +1,6 @@
 [package]
-name = "mod-seedcrackerx"
-version = "0.4.2"
+name = "mod-seedcrackerx-continued"
+version = "0.5.0"
 edition = "2024"
 
 [dependencies]

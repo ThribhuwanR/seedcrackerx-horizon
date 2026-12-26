@@ -46,7 +46,7 @@ The comparison with the Java libraries in `tests/java_diff.rs` is from there too
 | **Damaged trial chambers are found**, with glow lichen or a dungeon in them. | `finder/piece.rs` |
 | **Tests** with whole worlds made from a known seed, and a daily check against the newest Horizon. | `tests/`, `.github/workflows/` |
 
-This part is by Thribhuwan Reddy, who decided what the mod should do and tested it in the game, and was written with Claude, Anthropic's
+This part is by ThribhuwanR, who decided what the mod should do and tested it in the game, and was written with Claude, Anthropic's
 AI.
 
 ## Not official

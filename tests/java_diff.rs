@@ -1,10 +1,10 @@
 // The port against the Java library itself. `tests/data/java_fixture.txt` is what the SeedFinding libraries (mc_core, mc_seed,
 // mc_feature at the commits SeedCrackerX 2.16.2 pins) answered for the same questions, written by tools/Gen.java run on a
 // JDK; every line is asked of the Rust port and must come out the same.
-use mod_seedcrackerx::scx_feature::{Decorator, DecoratorClass, Feature, FeatureData, Structure, StructureClass};
-use mod_seedcrackerx::scx_rand::{ChunkRand, JRand};
-use mod_seedcrackerx::scx_seeds::{pillar_seed, structure_seed, world_seed};
-use mod_seedcrackerx::scx_version::MCVersion;
+use mod_seedcrackerx_continued::scx_feature::{Decorator, DecoratorClass, Feature, FeatureData, Structure, StructureClass};
+use mod_seedcrackerx_continued::scx_rand::{ChunkRand, JRand};
+use mod_seedcrackerx_continued::scx_seeds::{pillar_seed, structure_seed, world_seed};
+use mod_seedcrackerx_continued::scx_version::MCVersion;
 use std::sync::Arc;
 
 const FIXTURE: &str = include_str!("data/java_fixture.txt");
