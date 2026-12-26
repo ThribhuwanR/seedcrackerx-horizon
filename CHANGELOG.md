@@ -1,5 +1,9 @@
 # What changed
 
+## 0.4.1 (26 December 2026)
+
+- Finds the seed almost twice as fast once it has enough.
+
 ## 0.4.0 (26 December 2026)
 
 - Remembers the seed of each world and server, and shows it when you come back.

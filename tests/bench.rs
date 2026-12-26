@@ -57,3 +57,43 @@ fn joining() {
     time("join, features", || (0..100).map(|_| Features::new(MCVersion::latest()).structures().count()).sum());
     time("join, search positions times 100", || (0..100).map(|_| SearchPositions::reload_height(-64, 320).height_context.get_height() as usize).sum());
 }
+
+/// What runs on the game's own thread: copying a chunk, and looking at the finds once a second.
+#[test]
+#[ignore = "a benchmark"]
+fn on_the_game_thread() {
+    use mod_seedcrackerx::scx_cracker_data::Host;
+    use mod_seedcrackerx::scx_cracker_storage::DataStorage;
+    use mod_seedcrackerx::scx_known::Book;
+    use mod_seedcrackerx::scx_snapshot::Section;
+    use mod_seedcrackerx::scx_wait::Progress;
+    use std::sync::Arc;
+    // A chunk as the game gives it: 24 sections, of up to forty kinds of blocks each.
+    let palette: Vec<String> = (0..40).map(|i| format!("minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false,n={i}]")).collect();
+    let blocks: Vec<u16> = (0..4096).map(|i| (i * 7 % 40) as u16).collect();
+    let biome = ["minecraft:plains".to_owned()];
+    time("copy a chunk times 1000", || (0..24_000).map(|_| Section::new(&palette, &blocks, &biome, &[0; 64]).may_hold(&["chest"]) as usize).sum());
+
+    struct Quiet;
+    impl Host for Quiet {
+        fn tell(&self, _: &str) {}
+        fn debug(&self, _: &str) {}
+        fn print_seed(&self, _: &str, _: i64) {}
+        fn version(&self) -> MCVersion {
+            MCVersion::latest()
+        }
+        fn world_seed_found(&self, _: i64) {}
+    }
+    let storage = DataStorage::new(Arc::new(Quiet));
+    let mut lines: Vec<String> = (0..120).map(|i| format!("dungeon;{};{};{}", i * 97, i % 60 - 30, i * 53)).collect();
+    lines.extend((0..12).map(|i| format!("shipwreck;{};{}", i * 24 + 3, i)));
+    lines.extend((0..4).map(|i| format!("monument;{};{}", i * 32 + 9, 11)));
+    for d in read(&lines.iter().map(String::as_str).collect::<Vec<_>>()) {
+        storage.add_base_data(d, Arc::new(|_: &DataStorage| {}));
+    }
+    storage.tick().unwrap().join().unwrap();
+    let mut book = Book::open("", &storage);
+    time("once a second times 1000", || (0..1000).map(|_| Progress::of(&storage).dungeons + usize::from(book.learn(&storage))).sum());
+    let mut known = Book::open(&format!("seed;{WORLD}"), &storage);
+    time("once a second with a known seed times 1000", || (0..1000).map(|_| usize::from(known.learn(&storage))).sum());
+}
