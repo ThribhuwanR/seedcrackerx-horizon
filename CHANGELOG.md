@@ -3,7 +3,8 @@
 ## 0.4.2 (26 December 2026)
 
 - Easier on the PC: a search now keeps one processor thread busy, not two. **Seed search: Fast** in the settings brings the second one back.
-- Uses less memory.
+- Uses less memory while exploring: about 5 MB at most, down from 7 MB.
+- The README now says what the mod costs your PC.
 
 ## 0.4.1 (26 December 2026)
 

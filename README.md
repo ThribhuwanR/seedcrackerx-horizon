@@ -129,6 +129,18 @@ The same settings are in Options > Mods.
   two, for about half the wait.
 - **Other mods:** it adds no blocks, items or keys, and leaves at least half of the free outline lines of each frame to others.
 
+## Performance
+
+| | Cost |
+|---|---|
+| Exploring | Under 0.2% of one processor core once the chunks around you are read |
+| Searching for the seed | One low-priority processor thread, until the search ends. **Seed search: Fast** uses two and takes about half as long |
+| Memory | About 5 MB at most while exploring |
+| Graphics | Only the outlines, at most 1,200 lines, and none when nothing is in range |
+
+A search with 4 structures and 12 dungeons took about 43 seconds on Gentle and 24 on Fast. Processor time and memory were
+measured outside the game with saved worlds, so your numbers will differ. Frame rate has not been measured.
+
 ## Limits
 
 - Worlds or chunks made before 1.18 place dungeons differently, so their seed is not finished.
