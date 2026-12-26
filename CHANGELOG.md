@@ -1,0 +1,26 @@
+# What changed
+
+## 0.4.0 (26 December 2026)
+
+- Remembers the seed of each world and server, and shows it when you come back.
+- Says so when a saved seed no longer fits, for example after a reset.
+- New: `/seedcracker seed check`.
+
+## 0.3.3 (25 December 2026)
+
+- Shipwrecks and trial chambers near you are found much sooner.
+- Finds trial chambers with a few changed blocks.
+- `/seedcracker finder` lists what is looked for.
+
+## 0.3.2 (25 December 2026)
+
+- New structures still get outlines after the seed is found.
+
+## 0.3.1 (25 December 2026)
+
+- Every kind of structure counts from the start; about four are enough.
+- Brighter outlines that fade with distance. New: `/seedcracker render distance`.
+
+## 0.3.0 (25 December 2026)
+
+- First version for Minecraft 26.4: finds the seed with structures and dungeons.

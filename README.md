@@ -6,7 +6,7 @@ A port of [SeedCrackerX](https://github.com/19MisterX98/SeedcrackerX) 2.16.2, bu
 [luhnox/horizon-seedcrackerx](https://github.com/luhnox/horizon-seedcrackerx) 0.2.3 (both MIT, see `NOTICE.md`).
 
 Much of the logic is theirs, and a good part is new here: finding seeds on 26.4, the structure search, remembering seeds and more.
-[CREDITS.md](CREDITS.md) says who made what.
+[CREDITS.md](CREDITS.md) says who made what. [CHANGELOG.md](CHANGELOG.md) says what each version changed.
 
 ## What it does
 
