@@ -50,9 +50,7 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl TimeMachine {
     pub fn new() -> TimeMachine {
-        // Not every core, as the Java: the game has to go on running.
-        let cores = std::thread::available_parallelism().map_or(1, |n| (n.get() as i32 / 2).min(super::scx_threads::SEARCH_THREADS));
-        TimeMachine { is_running: AtomicBool::new(false), should_terminate: AtomicBool::new(false), state: Mutex::new(State::default()), threads: AtomicI32::new(cores.max(1)) }
+        TimeMachine { is_running: AtomicBool::new(false), should_terminate: AtomicBool::new(false), state: Mutex::new(State::default()), threads: AtomicI32::new(super::scx_threads::search_threads(false)) }
     }
 
     pub fn is_running(&self) -> bool {
@@ -71,7 +69,7 @@ impl TimeMachine {
         self.should_terminate.store(true, Ordering::SeqCst);
     }
 
-    /// For a test that wants the search to use a given number of threads.
+    /// How many threads the next search uses.
     pub fn set_threads(&self, threads: i32) {
         self.threads.store(threads.max(1), Ordering::Relaxed);
     }

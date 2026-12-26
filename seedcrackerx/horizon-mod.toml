@@ -1,6 +1,6 @@
 id = "seedcrackerx"
 name = "SeedCrackerX"
-version = "0.4.1"
+version = "0.4.2"
 description = "Works out a world's seed from the structures and dungeons you walk past, and outlines them through walls. Works on 26.4, where servers no longer send the hash of the seed."
 authors = ["19MisterX98 and the SeedCrackerX contributors", "KaptainWutax, Neil and Matthew Bolan (SeedFinding)", "luhnox (Horizon port)", "Thribhuwan Reddy (26.4.1 port)"]
 license = "MIT"

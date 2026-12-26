@@ -1,7 +1,14 @@
 //! What the mod's own threads have in common: how many the search may use, and that they step aside for the game.
 
-/// The search never uses more threads than this, whatever the processor has.
-pub const SEARCH_THREADS: i32 = 2;
+/// How many threads a search uses at most, whatever the processor has: one unless the player asks for the fast search.
+pub const GENTLE_THREADS: i32 = 1;
+pub const FAST_THREADS: i32 = 2;
+
+/// The threads of a search with that setting, never more than half of what the processor has.
+pub fn search_threads(fast: bool) -> i32 {
+    let half = std::thread::available_parallelism().map_or(1, |n| n.get() as i32 / 2);
+    half.min(if fast { FAST_THREADS } else { GENTLE_THREADS }).max(1)
+}
 
 /// Puts the calling thread below the game's, so a search takes only time the game leaves over. Windows only; elsewhere the
 /// thread keeps its priority.

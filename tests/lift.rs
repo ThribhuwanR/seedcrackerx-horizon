@@ -104,6 +104,9 @@ fn four_or_five_structures_and_dungeons_give_the_seed() {
         for d in dungeons.chain(structures) {
             storage.add_base_data(d, Arc::new(|s: &DataStorage| s.get_time_machine().poke(s, None)));
         }
+        if let Ok(n) = std::env::var("SCX_THREADS") {
+            storage.get_time_machine().set_threads(n.parse().unwrap());
+        }
         let t = Instant::now();
         storage.tick().unwrap().join().unwrap();
         println!("{n} structures: {:.1?}", t.elapsed());

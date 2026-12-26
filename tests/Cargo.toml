@@ -49,3 +49,7 @@ path = "timing.rs"
 [[test]]
 name = "bench"
 path = "bench.rs"
+
+[[test]]
+name = "load"
+path = "load.rs"

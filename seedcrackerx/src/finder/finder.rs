@@ -91,7 +91,6 @@ impl FinderType {
 pub struct SearchPositions {
     pub height_context: HeightContext,
     pub chunk_positions: Arc<Vec<BlockPos>>,
-    pub emerald_ore: Arc<Vec<BlockPos>>,
     pub bedrock_marker: Arc<Vec<BlockPos>>,
     pub temple: Arc<Vec<BlockPos>>,
     pub buried_treasure: Arc<Vec<BlockPos>>,
@@ -139,6 +138,7 @@ impl SearchPositions {
                 }
             }
         }
+        let chunk_positions = Arc::new(chunk_positions);
         let height_context = HeightContext::new(min_y, max_y);
         let arc = |m: HashMap<Direction, Vec<BlockPos>>| m.into_iter().map(|(d, v)| (d, Arc::new(v))).collect::<HashMap<_, _>>();
         let mut outpost = jigsaw_search_positions(height_context, 0, 0, 0, 0, OUTPOST_SIZE);
@@ -149,7 +149,6 @@ impl SearchPositions {
         }
         SearchPositions {
             height_context,
-            emerald_ore: build_search_positions(&chunk_positions, |p| p.y < 4 || p.y > 28 + 4),
             bedrock_marker: build_search_positions(&chunk_positions, |p| p.y < 76 || p.y > 76 + 3 * 10),
             temple: build_search_positions(&chunk_positions, |p| p.x != 0 || p.y < 0 || p.y > 200 || p.z != 0),
             buried_treasure: build_search_positions(&chunk_positions, |p| {
@@ -158,12 +157,13 @@ impl SearchPositions {
                 }
                 p.y > 90 && p.y < 0
             }),
-            end_city: build_search_positions(&chunk_positions, |p| p.y > 90 && p.y < 40),
+            // The Java filters with `y > 90 && y < 40`, which leaves nothing out.
+            end_city: chunk_positions.clone(),
             monument: build_search_positions(&chunk_positions, |p| p.y != 56),
             outpost: arc(outpost),
             igloo: arc(jigsaw_search_positions(height_context, 3, 5, 0, 0, IGLOO_SIZE)),
             trial_chambers: arc(jigsaw_search_positions(height_context, 0, 0, 0, 0, TRIAL_CHAMBERS_SIZE)),
-            chunk_positions: Arc::new(chunk_positions),
+            chunk_positions,
             pieces: Mutex::default(),
         }
     }

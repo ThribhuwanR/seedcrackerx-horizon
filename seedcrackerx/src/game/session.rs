@@ -47,6 +47,8 @@ pub struct Settings {
     /// How far outlines are drawn, in blocks.
     pub distance: f64,
     pub kinds: Kinds,
+    /// Two threads for a search, not one.
+    pub fast: bool,
 }
 
 impl Settings {
@@ -72,6 +74,7 @@ impl Settings {
                 _ => 128.0,
             },
             kinds,
+            fast: host.setting_choice("search") == Some(1),
         }
     }
 }
@@ -348,6 +351,7 @@ impl Session {
             // Switched off: the scanner's thread ends and its copies go. (It goes on once the seed is found, for the outlines.)
             self.reading = None;
         }
+        self.storage.get_time_machine().set_threads(super::scx_threads::search_threads(self.settings.fast));
         self.storage.tick();
         for line in std::mem::take(&mut *lock(&self.mailbox.lines)) {
             match line {

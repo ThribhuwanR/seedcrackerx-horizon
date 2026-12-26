@@ -1,5 +1,10 @@
 # What changed
 
+## 0.4.2 (26 December 2026)
+
+- Easier on the PC: a search now keeps one processor thread busy, not two. **Seed search: Fast** in the settings brings the second one back.
+- Uses less memory.
+
 ## 0.4.1 (26 December 2026)
 
 - Finds the seed almost twice as fast once it has enough.

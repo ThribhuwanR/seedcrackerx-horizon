@@ -104,6 +104,8 @@ impl Hooks for SeedCracker {
         setting(registrar, SettingSpec::choice("render", "seedcrackerx.setting.render", options, 2));
         let distances = ["64", "128", "256", "all"].map(|o| format!("seedcrackerx.setting.distance.{o}")).to_vec();
         setting(registrar, SettingSpec::choice("distance", "seedcrackerx.setting.distance", distances, 1));
+        let speeds = ["gentle", "fast"].map(|o| format!("seedcrackerx.setting.search.{o}")).to_vec();
+        setting(registrar, SettingSpec::choice("search", "seedcrackerx.setting.search", speeds, 0));
         setting(registrar, toggle("debug", false));
         for t in FinderType::ALL {
             setting(registrar, toggle(&t.setting(), true));

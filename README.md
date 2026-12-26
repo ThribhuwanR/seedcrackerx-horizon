@@ -125,7 +125,8 @@ The same settings are in Options > Mods.
 - **Files:** its settings, and `horizon-mod-data/seedcrackerx/found/`, one small text file for each world, with the seed
   and the places of what was found.
 - **The game:** only the public mod API, no mixins. It never asks the game for the seed, in single player either.
-- **Load:** one low-priority thread reads chunks and at most two search.
+- **Load:** one low-priority thread reads chunks, and a search uses one more. **Seed search: Fast** in the settings uses
+  two, for about half the wait.
 - **Other mods:** it adds no blocks, items or keys, and leaves at least half of the free outline lines of each frame to others.
 
 ## Limits
@@ -140,8 +141,8 @@ The same settings are in Options > Mods.
 - New `.hmod` package and mod API; no mixins.
 - Fixed `WorldgenRandom`: it drew numbers as the source it wraps does, not as the game does, so no dungeon ever fit its seed.
 - The last step uses dungeons alone, across all structure seeds still possible.
-- The structure search is new: it uses every kind of structure from the start, copes with one that was changed, and uses two
-  threads instead of all of them.
+- The structure search is new: it uses every kind of structure from the start, copes with one that was changed, and uses one
+  thread (or two) instead of all of them.
 - Outlines are brighter, fade with distance and stop at 128 blocks by default.
 - Chunks are tested cheaply first, and only those that may hold something are copied, the nearest first.
 - A trial chamber is still found with up to 2% of its blocks changed (glow lichen, a dungeon built into it).
