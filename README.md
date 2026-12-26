@@ -5,6 +5,9 @@ Works out a world's seed from the structures and dungeons in the chunks your cli
 A port of [SeedCrackerX](https://github.com/19MisterX98/SeedcrackerX) 2.16.2, built on
 [luhnox/horizon-seedcrackerx](https://github.com/luhnox/horizon-seedcrackerx) 0.2.3 (both MIT, see `NOTICE.md`).
 
+Much of the logic is theirs, and a good part is new here: finding seeds on 26.4, the structure search, remembering seeds and more.
+[CREDITS.md](CREDITS.md) says who made what.
+
 ## Install
 
 In the Horizon launcher, open **Mods**, choose **Add from GitHub**, paste this repository's address, then press **Build**. Or put
@@ -118,4 +121,4 @@ cd tests && cargo test --release
 The mod is in `seedcrackerx/`; the launcher takes no Rust files beside a mod's own, so the tests are a crate of their own. The
 ignored tests need chunks of a real world, which are not in this repository.
 
-This port to 26.4.1 was written with Claude.
+This port to 26.4.1 was written with Claude; see [CREDITS.md](CREDITS.md).
