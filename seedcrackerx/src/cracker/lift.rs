@@ -113,6 +113,51 @@ impl Place {
     }
 }
 
+/// `v % n == r` for an `n` whose power of two was settled before: only its odd part is left, 3, 5 or 11, and for that one
+/// multiplication does what a division would.
+#[derive(Clone, Copy)]
+struct Odd {
+    inverse: u32,
+    most: u32,
+    shift: u32,
+}
+
+impl Odd {
+    fn new(n: u64, r: u64) -> Odd {
+        let d = (n >> n.trailing_zeros()) as u32;
+        // Newton's steps: the inverse of an odd number modulo 2^32.
+        let inverse = (0..5).fold(d, |i, _| i.wrapping_mul(2u32.wrapping_sub(d.wrapping_mul(i))));
+        Odd { inverse, most: u32::MAX / d, shift: d - r as u32 % d }
+    }
+
+    /// For `v` below 2^31, so the sum does not overflow.
+    #[inline(always)]
+    fn fits(self, v: u32) -> bool {
+        (v + self.shift).wrapping_mul(self.inverse) <= self.most
+    }
+}
+
+/// A place made ready for the inner loop, where the lowest bits are known to fit.
+struct Quick {
+    place: Place,
+    /// For `Uniform` below 32: the draws for x and z.
+    odd: Option<(Odd, Odd)>,
+}
+
+impl Quick {
+    fn new(place: Place) -> Quick {
+        let odd = (matches!(place.rule, Rule::Uniform) && place.offset == (place.offset >> place.offset.trailing_zeros()) * place.even()).then(|| (Odd::new(place.offset, place.x), Odd::new(place.offset, place.z)));
+        Quick { place, odd }
+    }
+
+    #[inline(always)]
+    fn fits(&self, seed: u64) -> bool {
+        let Some((x, z)) = self.odd else { return self.place.fits(seed) };
+        let a = next(self.place.start(seed));
+        x.fits((a >> 17) as u32) & z.fits((next(a) >> 17) as u32)
+    }
+}
+
 /// What a search with these structures would be like, before doing it.
 #[derive(Clone, Copy, Debug)]
 pub struct Outlook {
@@ -139,6 +184,9 @@ fn base(places: &[Place]) -> Option<usize> {
     (0..places.len()).filter(|i| places[*i].even() > 1).max_by_key(|i| places[*i].step())
 }
 
+/// How many values the inner loop takes at a time. They fit in the fastest cache.
+const BATCH: usize = 1024;
+
 /// All structure seeds that put every structure where it is.
 pub fn search(places: &[Place], threads: usize, stop: &(dyn Fn() -> bool + Sync)) -> Vec<u64> {
     let Some(b) = base(places) else { return Vec::new() };
@@ -146,6 +194,8 @@ pub fn search(places: &[Place], threads: usize, stop: &(dyn Fn() -> bool + Sync)
     let mut others: Vec<Place> = places.iter().enumerate().filter(|(i, _)| *i != b).map(|(_, p)| *p).collect();
     others.sort_by(|a, b| a.chance().total_cmp(&b.chance()));
     let lows: Vec<u64> = (0..=LOW).filter(|l| places.iter().all(|p| p.fits_low(*l))).collect();
+    let others: Vec<Quick> = others.into_iter().map(Quick::new).collect();
+    let first_z = Quick::new(first).odd.map(|o| o.1);
     let step = first.step();
     let found: Mutex<Vec<u64>> = Mutex::default();
     // The work is cut in pieces of one low part and a sixteenth of its values, so the threads end together.
@@ -153,7 +203,7 @@ pub fn search(places: &[Place], threads: usize, stop: &(dyn Fn() -> bool + Sync)
     let turn = std::sync::atomic::AtomicUsize::new(0);
     std::thread::scope(|scope| {
         for _ in 0..threads.max(1) {
-            let (found, others, lows, turn) = (&found, &others, &lows, &turn);
+            let (found, others, lows, turn) = (&found, &others[..], &lows, &turn);
             scope.spawn(move || {
                 super::scx_threads::lower_priority();
                 loop {
@@ -167,14 +217,41 @@ pub fn search(places: &[Place], threads: usize, stop: &(dyn Fn() -> bool + Sync)
                     let Some(at) = (0..step).find(|v| v % 8 == known >> 17 && v % first.offset == first.x) else { continue };
                     let (tail, count) = (known & 0x1_FFFF, ((1u64 << 31) - at).div_ceil(step));
                     let piece = n as u64 % PIECES;
-                    for i in count * piece / PIECES..count * (piece + 1) / PIECES {
-                        let a = (at + i * step) << 17 | tail;
-                        if (next(a) >> 17) % first.offset != first.z {
-                            continue;
+                    let (from, to) = (count * piece / PIECES, count * (piece + 1) / PIECES);
+                    // From one value to the next both draws move on by a fixed amount.
+                    let (by, mut a) = (step << 17, (at + from * step) << 17 | tail);
+                    let (next_by, mut b) = (by.wrapping_mul(MULT), next(a));
+                    let mut left = to - from;
+                    // In batches: every value is written down and only counted when it fits, so there is no branch to guess wrong.
+                    let mut kept = [0u64; BATCH];
+                    while left > 0 {
+                        let now = left.min(BATCH as u64);
+                        left -= now;
+                        let mut n = 0;
+                        for _ in 0..now {
+                            let v = ((b & MASK) >> 17) as u32;
+                            kept[n] = a;
+                            n += usize::from(match first_z {
+                                Some(z) => z.fits(v),
+                                None => u64::from(v) % first.offset == first.z,
+                            });
+                            a += by;
+                            b = b.wrapping_add(next_by);
                         }
-                        let seed = ((a.wrapping_sub(11).wrapping_mul(INV) & MASK) ^ MULT).wrapping_sub(first.add) & MASK;
-                        if others.iter().all(|p| p.fits(seed)) {
-                            found.lock().unwrap_or_else(|e| e.into_inner()).push(seed);
+                        for k in kept.iter_mut().take(n) {
+                            *k = ((k.wrapping_sub(11).wrapping_mul(INV) & MASK) ^ MULT).wrapping_sub(first.add) & MASK;
+                        }
+                        for p in others {
+                            let mut m = 0;
+                            for i in 0..n {
+                                let seed = kept[i];
+                                kept[m] = seed;
+                                m += usize::from(p.fits(seed));
+                            }
+                            n = m;
+                        }
+                        if n > 0 {
+                            found.lock().unwrap_or_else(|e| e.into_inner()).extend(&kept[..n]);
                         }
                     }
                 }

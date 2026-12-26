@@ -263,7 +263,7 @@ impl TimeMachine {
     }
 
     /// The full seeds that fit all the dungeons but `misses` of them.
-    fn fitting(&self, structure_seeds: &[i64], dungeons: &[FeatureData], misses: usize) -> Vec<i64> {
+    pub fn fitting(&self, structure_seeds: &[i64], dungeons: &[FeatureData], misses: usize) -> Vec<i64> {
         let found: Mutex<Vec<i64>> = Mutex::default();
         let threads = self.threads().min(structure_seeds.len()).max(1);
         std::thread::scope(|scope| {
