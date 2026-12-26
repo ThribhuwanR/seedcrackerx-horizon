@@ -46,11 +46,25 @@ Minecraft 26.4 stopped sending the hash of the seed, which SeedCrackerX used for
 It prints a seed as found only when it is the only one that fits and chance is ruled out. The search then
 ends, but new structures still get outlines.
 
+## It remembers the seed
+
+A seed that was found is saved for that world or server. On the next visit it is shown at once and nothing is searched. It stays until
+you ask for a change:
+
+- What you find is held against the saved seed. If most of the last finds do not fit, the chat says so once: the server was probably
+  reset.
+- `/seedcracker seed check` then forgets the old seed with everything found in the old world, and searches again with what you found
+  on this visit. If the seed still fits, it says so and changes nothing.
+- `/seedcracker data clear` forgets it whether it fits or not.
+
+A world is known by the name of its folder, a server by its address.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `/seedcracker` | What was found, and what to look for next |
+| `/seedcracker seed check` | Checks the saved seed, and starts over if the world changed |
 | `/seedcracker cracker ON` / `OFF` | Turns searching on or off |
 | `/seedcracker render outlines OFF` / `ON` / `XRAY` | Outlines: none, hidden behind blocks, or through walls |
 | `/seedcracker render distance 64` / `128` / `256` / `ALL` | How far away outlines are drawn |
@@ -58,14 +72,15 @@ ends, but new structures still get outlines.
 | `/seedcracker finder type <NAME> ON` / `OFF` | Turns one kind of structure on or off |
 | `/seedcracker finder reload` | Reads the loaded chunks again |
 | `/seedcracker data restore` | Uses what was found on an earlier visit |
-| `/seedcracker data clear` | Forgets everything found in this world |
+| `/seedcracker data clear` | Forgets the seed and everything found in this world |
 
 The same settings are in Options > Mods.
 
 ## What it touches
 
 - **Network:** nothing. The online seed database of the original is not in this version.
-- **Files:** its settings, and `horizon-mod-data/seedcrackerx/found/`, one small text file for each world.
+- **Files:** its settings, and `horizon-mod-data/seedcrackerx/found/`, one small text file for each world, with the seed
+  and the places of what was found.
 - **The game:** only the public mod API, no mixins. It never asks the game for the seed, in single player either.
 - **Load:** one low-priority thread reads chunks and at most two search.
 - **Other mods:** it adds no blocks, items or keys, and leaves at least half of the free outline lines of each frame to others.
@@ -74,7 +89,7 @@ The same settings are in Options > Mods.
 
 - Worlds or chunks made before 1.18 place dungeons differently, so their seed is not finished.
 - A server that hides spawners (anti-xray) hides dungeons until you are close to them.
-- Servers behind one address (a network of several worlds) share one set of finds. Use `/seedcracker data clear` after changing world.
+- Servers behind one address (a network of several worlds) share one seed and one set of finds. Use `/seedcracker seed check` after changing world.
 - Many servers do not allow mods like this.
 
 ## Changes from horizon-seedcrackerx 0.2.3

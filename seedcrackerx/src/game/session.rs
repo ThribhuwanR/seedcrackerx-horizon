@@ -8,6 +8,7 @@ use super::scx_feature::Feature;
 use super::scx_features::Features;
 use super::scx_finder::{FinderContext, FinderControl, FinderType, SearchPositions};
 use super::scx_finder_piece::Cuboid;
+use super::scx_known::{Book, Verdict};
 use super::scx_save as save;
 use super::scx_scanner::{bit, Kinds, Message, ScannerThread, Setup, SIGNATURES};
 use super::scx_snapshot::{Chunk, Section};
@@ -15,7 +16,7 @@ use super::scx_version::MCVersion;
 use super::scx_wait::Progress;
 use mod_api::{BlockKey, ChunkDeltaCursor, ClientHost, ConfigPath, LevelRef, Text, WorldDepth, WorldLine};
 use mod_api::text::{TextClick, TextHover, TextStyle};
-use std::collections::{BTreeSet, HashSet, VecDeque};
+use std::collections::{HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -161,10 +162,8 @@ pub struct Session {
     settings: Settings,
     signatures: Vec<(Kinds, BlockKey)>,
     reading: Option<Reading>,
-    /// The lines of the file: what earlier visits found, and this one.
-    saved: BTreeSet<String>,
-    earlier: usize,
-    saved_count: usize,
+    /// What is remembered of this world.
+    book: Book,
     last_save: Instant,
     last_hint: String,
     ticks: u64,
@@ -236,16 +235,14 @@ impl Session {
         let settings = Settings::read(host);
         mailbox.debug.store(settings.debug, Ordering::Relaxed);
         let file = ConfigPath::new(&format!("found/{key}")).ok();
-        let saved: BTreeSet<String> = file
-            .as_ref()
-            .and_then(|f| host.data_files().read(f).ok())
-            .map(|bytes| String::from_utf8_lossy(&bytes).lines().filter(|l| !l.trim().is_empty()).map(|l| l.trim().to_owned()).collect())
-            .unwrap_or_default();
+        let text = file.as_ref().and_then(|f| host.data_files().read(f).ok()).map(|bytes| String::from_utf8_lossy(&bytes).into_owned()).unwrap_or_default();
+        let storage = DataStorage::new(mailbox.clone());
+        let book = Book::open(&text, &storage);
         let signatures = SIGNATURES.iter().filter_map(|(t, block)| Some((bit(*t), host.block_key(&format!("minecraft:{block}"))?))).collect();
         Session {
             key,
             file,
-            storage: DataStorage::new(mailbox.clone()),
+            storage,
             mailbox,
             features: Arc::new(Features::new(MCVersion::latest())),
             control: Arc::default(),
@@ -253,9 +250,7 @@ impl Session {
             settings,
             signatures,
             reading: None,
-            earlier: saved.len(),
-            saved_count: saved.len(),
-            saved,
+            book,
             last_save: Instant::now(),
             last_hint: String::new(),
             ticks: 0,
@@ -290,9 +285,7 @@ impl Session {
     pub fn clear(&mut self, host: &dyn ClientHost) {
         self.storage.clear();
         self.control.delete_finders();
-        self.saved.clear();
-        self.earlier = 0;
-        self.saved_count = 0;
+        self.book.clear();
         self.last_hint.clear();
         if let Some(f) = &self.file {
             let _ = host.data_files().delete(f);
@@ -303,22 +296,16 @@ impl Session {
     /// Takes in what earlier visits found. Returns how much there was.
     pub fn restore(&mut self) -> usize {
         let mut n = 0;
-        for d in self.saved.iter().filter_map(|l| save::read(l, &self.features)) {
+        for d in self.book.finds(&self.features) {
             n += 1;
             self.storage.add_base_data(d, Arc::new(|s: &DataStorage| s.get_time_machine().poke(s, Some(Phase::Lifting))));
         }
-        self.earlier = 0;
+        self.book.earlier = 0;
         n
     }
 
     fn save(&mut self, host: &dyn ClientHost) {
-        self.saved.extend(self.storage.base_data().iter().filter_map(save::line));
-        if self.saved.len() == self.saved_count {
-            return;
-        }
-        self.saved_count = self.saved.len();
-        if let Some(f) = &self.file {
-            let text: String = self.saved.iter().map(|l| format!("{l}\n")).collect();
+        if let (Some(text), Some(f)) = (self.book.save(&self.storage), &self.file) {
             let _ = host.data_files().write(f, text.as_bytes());
         }
     }
@@ -332,9 +319,11 @@ impl Session {
         let Some(key) = key else { return };
         if slot.is_none() {
             let session = Session::new(host, key);
-            if session.earlier > 0 && session.settings.active {
+            if let Some((seed, ..)) = session.book.known() {
+                say(host, seed_line("World seed, saved from an earlier visit: ${SEED}", seed));
+            } else if session.book.earlier > 0 && session.settings.active {
                 let link = clickable("[Use them]", "green", TextClick::RunCommand("/seedcracker data restore".to_owned()), "/seedcracker data restore");
-                say(host, styled(&format!("{} finds are saved from an earlier visit. ", session.earlier), "white").append(link));
+                say(host, styled(&format!("{} finds are saved from an earlier visit. ", session.book.earlier), "white").append(link));
             }
             *slot = Some(session);
         }
@@ -369,13 +358,40 @@ impl Session {
         if self.ticks % 10 == 0 {
             self.outline(host);
         }
-        if self.ticks % 20 == 0 && self.settings.active {
-            self.hint(host);
+        if self.ticks % 20 == 0 {
+            self.watch_seed(host);
+            if self.settings.active {
+                self.hint(host);
+            }
         }
         if self.last_save.elapsed() > Duration::from_secs(10) {
             self.last_save = Instant::now();
             self.save(host);
         }
+    }
+
+    /// Saves the seed as soon as it is certain, and holds what is found against it.
+    fn watch_seed(&mut self, host: &mut dyn ClientHost) {
+        if self.book.learn(&self.storage) {
+            self.save(host);
+        }
+        if self.book.stopped_fitting() {
+            let link = clickable("[Check and change it]", "green", TextClick::RunCommand("/seedcracker seed check".to_owned()), "/seedcracker seed check");
+            say(host, styled("What you find no longer fits the saved seed. The world was probably reset, or this is another one. ", "yellow").append(link));
+        }
+    }
+
+    pub fn known(&self) -> Option<(i64, usize, usize)> {
+        self.book.known()
+    }
+
+    pub fn check_seed(&mut self, host: &dyn ClientHost) -> Option<Verdict> {
+        let verdict = self.book.check(&self.storage);
+        if verdict == Some(Verdict::Changed) {
+            self.last_hint.clear();
+            self.save(host);
+        }
+        verdict
     }
 
     fn hint(&mut self, host: &mut dyn ClientHost) {

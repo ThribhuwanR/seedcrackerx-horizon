@@ -55,6 +55,8 @@ pub mod scx_level;
 pub mod scx_save;
 #[path = "game/scanner.rs"]
 pub mod scx_scanner;
+#[path = "game/known.rs"]
+pub mod scx_known;
 #[path = "game/session.rs"]
 pub mod scx_session;
 #[path = "game/snapshot.rs"]

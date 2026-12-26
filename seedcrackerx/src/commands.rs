@@ -1,5 +1,6 @@
 //! `/seedcracker`: the commands of SeedCrackerX that mean something here. They run on the client and are never sent.
 use crate::scx_finder::FinderType;
+use crate::scx_known::Verdict;
 use crate::scx_scanner::bit;
 use crate::scx_session::{say, say_plain, seed_line, Session, Settings, ID};
 use mod_api::{ClientHost, Command};
@@ -16,6 +17,7 @@ pub fn usages() -> Vec<Command> {
         " data restore",
         " finder",
         " finder reload",
+        " seed check",
         " render distance 64",
         " render distance 128",
         " render distance 256",
@@ -69,13 +71,17 @@ pub fn run(host: &mut dyn ClientHost, session: &mut Option<Session>, words: &[&s
             if let Some(s) = session {
                 s.clear(host);
             }
-            say_plain(host, "Forgot everything found in this world. Chunks near you are read again.");
+            say_plain(host, "Forgot the seed and everything found in this world. Chunks near you are read again.");
             true
         }
         ["data", "restore"] => {
             let n = session.as_mut().map_or(0, Session::restore);
             let line = if n == 0 { "Nothing is saved for this world.".to_owned() } else { format!("Using {n} saved finds.") };
             say_plain(host, &line);
+            true
+        }
+        ["seed", "check"] => {
+            check_seed(host, session);
             true
         }
         ["finder"] | ["finder", "type"] => {
@@ -135,6 +141,18 @@ pub fn run(host: &mut dyn ClientHost, session: &mut Option<Session>, words: &[&s
     }
 }
 
+fn check_seed(host: &mut dyn ClientHost, session: &mut Option<Session>) {
+    let Some(s) = session else { return say_plain(host, "No world is open.") };
+    let Some((seed, ..)) = s.known() else { return say_plain(host, "No seed is known for this world yet.") };
+    let verdict = s.check_seed(host);
+    let (fit, all) = s.known().map_or((0, 0), |k| (k.1, k.2));
+    match verdict {
+        Some(Verdict::Same) => say(host, seed_line(&format!("Still right: {fit} of the last {all} finds fit ${{SEED}}"), seed)),
+        Some(Verdict::Changed) => say(host, seed_line("The world changed, so ${SEED} is forgotten. Searching for the new seed with what was found on this visit.", seed)),
+        _ => say(host, seed_line(&format!("Too little found on this visit to tell ({all} so far). Explore a little and try again. ${{SEED}} is kept. To forget it now, use /seedcracker data clear."), seed)),
+    }
+}
+
 fn status(host: &mut dyn ClientHost, session: Option<&Session>) {
     let Some(s) = session else {
         say_plain(host, "No world is open.");
@@ -144,7 +162,12 @@ fn status(host: &mut dyn ClientHost, session: Option<&Session>) {
     let found: Vec<String> = s.found().iter().map(|(name, n)| if *n == 1 || name.ends_with('s') { format!("{n} {name}") } else { format!("{n} {name}s") }).collect();
     say_plain(host, &if found.is_empty() { "Nothing found yet.".to_owned() } else { format!("Found: {}.", found.join(", ")) });
     match p.confirmed {
-        Some(seed) => say(host, seed_line("World seed: ${SEED}", seed)),
+        Some(seed) => {
+            say(host, seed_line("World seed: ${SEED}", seed));
+            if let Some((_, fit, all)) = s.known().filter(|k| k.2 > 0) {
+                say_plain(host, &format!("{fit} of the last {all} finds fit it."));
+            }
+        }
         None => say_plain(host, &p.next()),
     }
     let (scans, bytes) = s.work();

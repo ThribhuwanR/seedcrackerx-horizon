@@ -106,6 +106,14 @@ impl TimeMachine {
         lock(&self.state).last_lift
     }
 
+    /// The seed is known from an earlier visit: nothing is searched.
+    pub fn set_known(&self, seed: i64) {
+        let mut s = lock(&self.state);
+        s.world_seeds = HashSet::from([seed]);
+        s.structure_seeds = HashSet::from([seed & ((1 << 48) - 1)]);
+        s.confirmed = true;
+    }
+
     pub fn is_confirmed(&self) -> bool {
         lock(&self.state).confirmed
     }

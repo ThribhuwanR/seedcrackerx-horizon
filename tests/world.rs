@@ -9,8 +9,10 @@ use mod_seedcrackerx::scx_features::Features;
 use mod_seedcrackerx::scx_finder::{FinderContext, FinderControl, SearchPositions, TRIAL_CHAMBERS_SIZE};
 use mod_seedcrackerx::scx_finder_piece::{PieceFinder, PieceKind};
 use mod_seedcrackerx::scx_finder_structures as dsl;
+use mod_seedcrackerx::scx_known::{self as known, Book, Verdict};
 use mod_seedcrackerx::scx_level::{BlockPos, Direction};
 use mod_seedcrackerx::scx_rand::ChunkRand;
+use mod_seedcrackerx::scx_save as save;
 use mod_seedcrackerx::scx_scanner::{bit, Kinds, Message, Scanner, Setup, SIGNATURES};
 use mod_seedcrackerx::scx_snapshot::{Chunk, Section};
 use mod_seedcrackerx::scx_version::MCVersion;
@@ -323,4 +325,101 @@ fn one_wrong_structure_does_not_hide_the_seed() {
         t.join().unwrap();
     }
     assert_eq!(*host.found.lock().unwrap(), Some(seed), "{}", host.lines.lock().unwrap().join("\n"));
+}
+
+/// One visit to a world: opens its file, finds what is there, and gives the file back.
+struct Visit {
+    book: Book,
+    storage: Arc<DataStorage>,
+    host: Arc<TestHost>,
+}
+
+impl Visit {
+    fn join(file: &str) -> Visit {
+        let host = Arc::new(TestHost::default());
+        let storage = DataStorage::new(host.clone());
+        Visit { book: Book::open(file, &storage), storage, host }
+    }
+
+    fn find(&mut self, world: &World) {
+        for d in play(world).storage.base_data() {
+            self.storage.add_base_data(d, Arc::new(|s: &DataStorage| s.get_time_machine().poke(s, None)));
+        }
+        self.work();
+    }
+
+    fn work(&mut self) {
+        while let Some(t) = self.storage.tick() {
+            t.join().unwrap();
+        }
+        self.book.learn(&self.storage);
+    }
+
+    fn said(&self) -> String {
+        self.host.lines.lock().unwrap().join("\n")
+    }
+
+    fn leave(mut self) -> Option<String> {
+        self.book.save(&self.storage)
+    }
+}
+
+#[test]
+fn a_seed_is_remembered_and_a_reset_noticed() {
+    let (old, new) = (SEEDS[0], SEEDS[2]);
+    let plan = |n| Plan { huts: n, temples: n, treasures: 1, trials: 1, dungeons: 5 };
+
+    // The first visit searches, and saves the seed.
+    let mut first = Visit::join("");
+    first.find(&build(old, &plan(4)));
+    assert_eq!(first.book.known().map(|k| k.0), Some(old), "{}", first.said());
+    let file = first.leave().unwrap();
+    assert!(file.contains(&format!("seed;{old}\n")), "{file}");
+
+    // The second knows it at once and searches nothing, whatever it finds.
+    let mut second = Visit::join(&file);
+    assert_eq!(second.book.known(), Some((old, 0, 0)));
+    assert_eq!(second.book.check(&second.storage), Some(Verdict::Unsure));
+    second.find(&build(old, &plan(4)));
+    assert_eq!(second.said(), "");
+    assert!(!second.book.stopped_fitting());
+    assert_eq!(second.book.check(&second.storage), Some(Verdict::Same));
+    assert_eq!(second.leave(), None, "nothing new to save");
+
+    // The server was reset: that is noticed, told once, and nothing changes until the player asks.
+    let mut third = Visit::join(&file);
+    third.find(&build(new, &plan(4)));
+    assert!(third.book.stopped_fitting());
+    assert!(!third.book.stopped_fitting());
+    assert_eq!(third.book.known().map(|k| k.0), Some(old));
+    // `seed check` drops the old seed and finds the new one with what is there already.
+    assert_eq!(third.book.check(&third.storage), Some(Verdict::Changed));
+    assert_eq!(third.book.known(), None);
+    third.work();
+    assert_eq!(third.book.known().map(|k| k.0), Some(new), "{}", third.said());
+    let file = third.leave().unwrap();
+    assert!(file.contains(&format!("seed;{new}\n")) && !file.contains(&old.to_string()), "{file}");
+    // Nothing of the old world is left in the file.
+    let features = Features::new(MCVersion::latest());
+    assert!(file.lines().filter_map(|l| save::read(l, &features)).all(|d| known::fits(&d, new)), "{file}");
+}
+
+#[test]
+fn one_or_two_odd_finds_do_not_put_a_seed_in_doubt() {
+    let mut visit = Visit::join(&known::line(SEEDS[0]));
+    let mut finds = play(&build(SEEDS[0], &Plan { huts: 2, temples: 1, treasures: 0, trials: 0, dungeons: 2 })).storage.base_data();
+    finds.extend(play(&build(SEEDS[1], &Plan { huts: 0, temples: 0, treasures: 0, trials: 0, dungeons: 2 })).storage.base_data());
+    for d in finds {
+        visit.storage.add_base_data(d, Arc::new(|_: &DataStorage| {}));
+    }
+    visit.work();
+    assert!(!visit.book.stopped_fitting());
+    assert_eq!(visit.book.check(&visit.storage), Some(Verdict::Same));
+}
+
+#[test]
+fn a_file_of_an_older_version_still_opens() {
+    let visit = Visit::join("shipwreck;-8;90\ndungeon;-106;-8;-44\n\n");
+    assert_eq!((visit.book.known(), visit.book.earlier), (None, 2));
+    assert_eq!(visit.book.finds(&Features::new(MCVersion::latest())).len(), 2);
 }
