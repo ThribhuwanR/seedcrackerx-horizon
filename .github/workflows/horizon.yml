@@ -1,0 +1,52 @@
+# Compiles and tests the mod against the newest Horizon, every day and on each push. When the daily run fails it opens an issue
+# (one at a time), so a Horizon update that breaks the mod is noticed.
+name: Newest Horizon
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Horizon
+        id: horizon
+        run: |
+          git clone --depth 1 https://github.com/horizon-rust/horizon "$RUNNER_TEMP/horizon"
+          mkdir -p seedcrackerx/.horizon/sdk
+          ln -s "$RUNNER_TEMP/horizon" seedcrackerx/.horizon/sdk/api
+          commit=$(git -C "$RUNNER_TEMP/horizon" rev-parse HEAD)
+          game=$(grep -m1 VERSION_ID "$RUNNER_TEMP/horizon/crates/horizon-core/src/version.rs" | grep -oE '"[^"]+"' | tr -d '"')
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "game=$game" >> "$GITHUB_OUTPUT"
+          echo "Horizon $commit, Minecraft $game" >> "$GITHUB_STEP_SUMMARY"
+      - name: The Minecraft version is the one in the manifest
+        env:
+          GAME: ${{ steps.horizon.outputs.game }}
+        run: |
+          grep -qx "game = \"$GAME\"" seedcrackerx/horizon-mod.toml || { echo "::error::Horizon is on Minecraft $GAME now; horizon-mod.toml names another"; exit 1; }
+      - name: Compile and test
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          cd tests
+          cargo test --release
+      - name: Open an issue
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.horizon.outputs.commit }}
+          GAME: ${{ steps.horizon.outputs.game }}
+        run: |
+          title="The newest Horizon breaks the mod"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq length)
+          [ "$open" = 0 ] || exit 0
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "Horizon $COMMIT (Minecraft $GAME): $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -1,0 +1,47 @@
+# The tests of the mod in ../seedcrackerx. Apart from it, as a mod's folder may hold no other Rust files.
+[package]
+name = "seedcrackerx-tests"
+version = "0.0.0"
+edition = "2024"
+publish = false
+autotests = false
+
+[lib]
+path = "lib.rs"
+test = false
+doctest = false
+
+[dev-dependencies]
+mod-seedcrackerx = { path = "../seedcrackerx" }
+
+# The search goes through millions of seeds, so it needs an optimised build.
+[profile.test]
+opt-level = 3
+
+[[test]]
+name = "unit"
+path = "unit.rs"
+
+[[test]]
+name = "finders"
+path = "finders.rs"
+
+[[test]]
+name = "world"
+path = "world.rs"
+
+[[test]]
+name = "lift"
+path = "lift.rs"
+
+[[test]]
+name = "java_diff"
+path = "java_diff.rs"
+
+[[test]]
+name = "generated"
+path = "generated.rs"
+
+[[test]]
+name = "timing"
+path = "timing.rs"

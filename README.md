@@ -1,0 +1,106 @@
+# SeedCrackerX for Horizon 26.4
+
+Works out a world's seed from the structures and dungeons in the chunks your client was sent.
+
+A port of [SeedCrackerX](https://github.com/19MisterX98/SeedcrackerX) 2.16.2, built on
+[luhnox/horizon-seedcrackerx](https://github.com/luhnox/horizon-seedcrackerx) 0.2.3 (both MIT, see `NOTICE.md`).
+
+## Install
+
+In the Horizon launcher, open **Mods**, choose **Add from GitHub**, paste this repository's address, then press **Build**. Or put
+a packed `seedcrackerx.hmod` in the instance's `horizon-native-mods` folder, restart the launcher and press **Build**.
+
+It is a native mod: it runs with your rights, so read the source first. Many servers do not allow mods like this.
+
+## Which Horizon versions it works with
+
+Meant for every Horizon build of Minecraft 26.4. They are all 26.4.1; Horizon never released a build of plain 26.4.
+
+The manifest names one build because the format asks for one. On any other 26.4.1 build the launcher compiles the mod again, which
+works because it uses only the public mod API and no mixins. It has been compiled against these seven,
+from the first day of 26.4.1 on, and played on one:
+
+| Horizon commit | Date | |
+|---|---|---|
+| `c7911282` | 20 December 2026 | the first of 26.4.1 |
+| `7081b952` | 21 December | |
+| `cc7bbeba` | 22 December | |
+| `e1851c5f` | 23 December | |
+| `ee172b7b` | 24 December | Nightly; the one it was played on |
+| `0342a42b` | 25 December | Nightly |
+| `95110dcd` | 26 December | |
+
+A later update can still change the mod API. `.github/workflows/horizon.yml` compiles and tests the mod against the newest Horizon
+every day, and opens an issue here when that fails. A new Minecraft version (26.4.2, 26.5) needs its number in `seedcrackerx/horizon-mod.toml`,
+and a check that structures and dungeons are still placed the same way.
+
+## How it finds a seed
+
+Minecraft 26.4 stopped sending the hash of the seed, which SeedCrackerX used for its last step. This version waits instead:
+
+1. **Structures give the first 48 bits.** Every kind counts: shipwrecks, trial chambers, temples, igloos, witch huts,
+   outposts, monuments and buried treasure. The search starts after about four or five, and takes up to a minute or two in the
+   background; more structures make it faster. Each later find rules out seeds that do not fit.
+2. **Dungeons give the last 16.** They are placed by the whole seed. Three are enough once one structure seed is left.
+
+It prints a seed as found only when it is the only one that fits and chance is ruled out. The search then
+ends, but new structures still get outlines.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/seedcracker` | What was found, and what to look for next |
+| `/seedcracker cracker ON` / `OFF` | Turns searching on or off |
+| `/seedcracker render outlines OFF` / `ON` / `XRAY` | Outlines: none, hidden behind blocks, or through walls |
+| `/seedcracker render distance 64` / `128` / `256` / `ALL` | How far away outlines are drawn |
+| `/seedcracker finder` | Lists what is looked for |
+| `/seedcracker finder type <NAME> ON` / `OFF` | Turns one kind of structure on or off |
+| `/seedcracker finder reload` | Reads the loaded chunks again |
+| `/seedcracker data restore` | Uses what was found on an earlier visit |
+| `/seedcracker data clear` | Forgets everything found in this world |
+
+The same settings are in Options > Mods.
+
+## What it touches
+
+- **Network:** nothing. The online seed database of the original is not in this version.
+- **Files:** its settings, and `horizon-mod-data/seedcrackerx/found/`, one small text file for each world.
+- **The game:** only the public mod API, no mixins. It never asks the game for the seed, in single player either.
+- **Load:** one low-priority thread reads chunks and at most two search.
+- **Other mods:** it adds no blocks, items or keys, and leaves at least half of the free outline lines of each frame to others.
+
+## Limits
+
+- Worlds or chunks made before 1.18 place dungeons differently, so their seed is not finished.
+- A server that hides spawners (anti-xray) hides dungeons until you are close to them.
+- Servers behind one address (a network of several worlds) share one set of finds. Use `/seedcracker data clear` after changing world.
+- Many servers do not allow mods like this.
+
+## Changes from horizon-seedcrackerx 0.2.3
+
+- New `.hmod` package and mod API; no mixins.
+- Fixed `WorldgenRandom`: it drew numbers as the source it wraps does, not as the game does, so no dungeon ever fit its seed.
+- The last step uses dungeons alone, across all structure seeds still possible.
+- The structure search is new: it uses every kind of structure from the start, copes with one that was changed, and uses two
+  threads instead of all of them.
+- Outlines are brighter, fade with distance and stop at 128 blocks by default.
+- Chunks are tested cheaply first, and only those that may hold something are copied, the nearest first.
+- A trial chamber is still found with up to 2% of its blocks changed (glow lichen, a dungeon built into it).
+- Removed: the seed database, biome search, and the finders SeedCrackerX's README says to keep off (emerald ore, end gateway,
+  desert well, warped fungus).
+
+## Building and testing
+
+The mod API comes from Horizon's source, linked where the SDK would be:
+
+```sh
+git clone --depth 1 https://github.com/horizon-rust/horizon ../horizon
+mkdir -p seedcrackerx/.horizon/sdk && ln -s "$PWD/../horizon" seedcrackerx/.horizon/sdk/api
+cd tests && cargo test --release
+```
+
+The mod is in `seedcrackerx/`; the launcher takes no Rust files beside a mod's own, so the tests are a crate of their own. The
+ignored tests need chunks of a real world, which are not in this repository.
+
+This port to 26.4.1 was written with Claude.

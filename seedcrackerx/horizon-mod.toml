@@ -1,0 +1,17 @@
+id = "seedcrackerx"
+name = "SeedCrackerX"
+version = "0.3.3"
+description = "Works out a world's seed from the structures and dungeons you walk past, and outlines them through walls. Works on 26.4, where servers no longer send the hash of the seed."
+authors = ["19MisterX98 and the SeedCrackerX contributors", "KaptainWutax, Neil and Matthew Bolan (SeedFinding)", "luhnox (Horizon port)", "Thribhuwan Reddy (26.4.1 port)"]
+license = "MIT"
+homepage = "https://github.com/luhnox/horizon-seedcrackerx"
+ported_from = { id = "seedcrackerx", version = "2.16.2", license = "MIT", url = "https://github.com/19MisterX98/SeedcrackerX" }
+api = "0.2"
+side = "client"
+# Required by the manifest format. This mod registers nothing.
+capabilities = ["registries"]
+
+[native]
+game = "26.4.1"
+horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
