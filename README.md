@@ -8,6 +8,46 @@ A port of [SeedCrackerX](https://github.com/19MisterX98/SeedcrackerX) 2.16.2, bu
 Much of the logic is theirs, and a good part is new here: finding seeds on 26.4, the structure search, remembering seeds and more.
 [CREDITS.md](CREDITS.md) says who made what.
 
+## What it does
+
+- **Finds the seed of the world you are in**, in single player and on servers. You only explore; it searches by itself.
+- **Works on Minecraft 26.4**, where servers no longer send what other seed crackers need.
+- **Outlines what it finds**, through walls if you like: shipwrecks, trial chambers, dungeons and more. It goes on after the seed is
+  found.
+- **Tells you what is still missing**, for example "Need about 2 more structures".
+- **Remembers the seed** of each world and server, so it is there when you come back.
+- **Notices a reset server**, and finds the new seed when you ask it to.
+- **Stays light:** it works in the background and reads only the chunks that matter.
+- **Stays offline:** nothing is sent anywhere.
+
+In the game it was tried in three new worlds, and each time the seed was the one `/seed` gave.
+
+## How to use it
+
+1. Join a world and fly or walk around. Oceans are quickest, for their shipwrecks.
+2. The chat counts what was found and says what is still needed. About four structures and a few dungeons are enough.
+3. When there is enough it searches, for up to a minute or two. You can go on playing.
+4. **"Found the world seed"** comes with the number. Click it to copy it.
+
+It only works while the game is not paused. If you fly past a structure very fast it can be missed: slow down near it for a moment.
+
+## What it looks for
+
+| | Name in commands | Outline | Helps with |
+|---|---|---|---|
+| Shipwreck | `SHIPWRECK` | cyan | the first 48 bits |
+| Trial chambers | `TRIAL_CHAMBERS` | orange | the first 48 bits |
+| Desert temple | `DESERT_TEMPLE` | pink | the first 48 bits |
+| Jungle temple | `JUNGLE_TEMPLE` | pink | the first 48 bits |
+| Igloo | `IGLOO` | pale blue | the first 48 bits |
+| Witch hut | `SWAMP_HUT` | pink | the first 48 bits |
+| Pillager outpost | `PILLAGER_OUTPOST` | orange | the first 48 bits |
+| Ocean monument | `MONUMENT` | blue | the first 48 bits |
+| Buried treasure | `BURIED_TREASURE` | yellow | the first 48 bits, a little |
+| End city | `END_CITY` | purple | the first 48 bits |
+| End pillars | `END_PILLARS` | purple | 16 of the first 48 bits |
+| Dungeon | `DUNGEON` | red | the last 16 bits, and being certain |
+
 ## Install
 
 In the Horizon launcher, open **Mods**, choose **Add from GitHub**, paste this repository's address, then press **Build**. Or put
@@ -21,7 +61,7 @@ Meant for every Horizon build of Minecraft 26.4. They are all 26.4.1; Horizon ne
 
 The manifest names one build because the format asks for one. On any other 26.4.1 build the launcher compiles the mod again, which
 works because it uses only the public mod API and no mixins. It has been compiled against these seven,
-from the first day of 26.4.1 on, and played on one:
+from the first day of 26.4.1 on, and played on the one of 24 December:
 
 | Horizon commit | Date | |
 |---|---|---|
