@@ -422,7 +422,7 @@ impl TimeMachine {
             }
             s.told_likely = Some(structure_seed);
         }
-        data.host.tell("The structures leave one 48-bit seed. Dungeons decide the rest.");
+        data.host.tell("The structures agree on one candidate. A few dungeons will give the full seed.");
         for seed in Self::likely_world_seeds(structure_seed) {
             data.host.print_seed("Possible seed, not confirmed: ${SEED}", seed);
         }
@@ -465,6 +465,14 @@ impl TimeMachine {
         data.iter().filter_map(Place::of).collect()
     }
 
+    /// What the structures left, said so that it does not sound like the answer.
+    fn narrowed(n: usize) -> String {
+        match n {
+            1 => "Narrowed it down to 1 candidate. The dungeons will confirm it.".to_owned(),
+            n => format!("Narrowed it down to {n} candidates. The dungeons will show which one is right."),
+        }
+    }
+
     fn poke_lifting(&self, data: &DataStorage) -> bool {
         let host = &data.host;
         let places = Self::places(&data.base_data());
@@ -475,7 +483,7 @@ impl TimeMachine {
             }
             s.last_lift = places.len();
         }
-        host.tell(&format!("Searching for the structure seed with {} structures. This can take a minute.", places.len()));
+        host.tell(&format!("Searching for the seed with {} structures. This can take a minute or two.", places.len()));
         let stop = || self.should_terminate();
         let mut seeds = lift::search(&places, self.threads(), &stop);
         if seeds.is_empty() {
@@ -503,7 +511,7 @@ impl TimeMachine {
         let n = seeds.len();
         lock(&self.state).structure_seeds = seeds;
         if n > 0 {
-            host.tell(&format!("{n} possible structure seed{}.", if n == 1 { "" } else { "s" }));
+            host.tell(&Self::narrowed(n));
         } else {
             host.tell("No seed fits these structures yet, so one of them was probably changed or made by another version. Keep exploring.");
         }
@@ -527,7 +535,7 @@ impl TimeMachine {
         let threads = self.threads();
 
         for pillar_seed in pillar_seeds {
-            host.tell("Searching for the structure seed with the End pillars...");
+            host.tell("Searching for the seed with the End pillars...");
 
             let progress = Mutex::new(ProgressListener::new());
             let total = 1i64 << 32;
@@ -562,7 +570,7 @@ impl TimeMachine {
         }
 
         if !lock(&self.state).structure_seeds.is_empty() {
-            host.tell(&format!("{} possible structure seeds.", self.structure_seeds().len()));
+            host.tell(&Self::narrowed(self.structure_seeds().len()));
         } else {
             host.tell("Nothing fits what was found, so something was read wrong. Use /seedcracker data clear and start again.");
         }

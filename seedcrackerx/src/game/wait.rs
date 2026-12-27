@@ -62,10 +62,10 @@ impl Progress {
             if !self.outlook.is_ready() {
                 return "Need 1 more structure, any but a monument or buried treasure.".to_owned();
             }
-            return "Searching for the structure seed...".to_owned();
+            return "Searching for the seed...".to_owned();
         }
         if self.structure_seeds > TimeMachine::MOST_STRUCTURE_SEEDS {
-            return format!("{} structure seeds are possible, too many to go on. Find another structure, best a buried treasure or trial chambers.", self.structure_seeds);
+            return format!("{} candidates are left, too many to go on. Find another structure, best a buried treasure or trial chambers.", self.structure_seeds);
         }
         let n = self.dungeons_needed();
         let dungeons = match n {
@@ -74,9 +74,9 @@ impl Progress {
             n => format!("{n} more dungeons"),
         };
         if self.structure_seeds > 1 {
-            format!("{} structure seeds are possible. Need {dungeons}.", self.structure_seeds)
+            format!("{} candidates are left. Need {dungeons} to know which one is right.", self.structure_seeds)
         } else {
-            format!("One structure seed is left. Need {dungeons}.")
+            format!("One candidate is left. Need {dungeons} to be sure of the full seed.")
         }
     }
 }

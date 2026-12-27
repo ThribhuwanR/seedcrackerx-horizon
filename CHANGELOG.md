@@ -4,6 +4,7 @@
 
 - Fixed: a structure somebody built, found among the first few, could keep the seed from ever being found. When the dungeons don't
   agree with the structures, the search now tries without each structure in turn.
+- Clearer chat: "290 possible structure seeds" is now "Narrowed it down to 290 candidates. The dungeons will show which one is right."
 
 ## 0.5.2 (27 December 2026)
 
