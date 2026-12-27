@@ -6,7 +6,6 @@
 - The chat says when a server looks like a different world than last time, and offers to start fresh (`/seedcracker data fresh`).
 - Fixed: with many dungeons, a few changed ones could keep the seed from being found.
 - Fixed: the chat was filled with "No seed fits". It is said once now, and says when a server may be changing its seeds.
-- The licence is now the GNU GPL, version 3 or later. The parts from the original mods stay MIT.
 
 ## 0.5.0 (27 December 2026)
 

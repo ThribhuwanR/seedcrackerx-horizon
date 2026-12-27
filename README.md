@@ -181,9 +181,3 @@ The mod is in `seedcrackerx/`; the launcher takes no Rust files beside a mod's o
 ignored tests need chunks of a real world, which are not in this repository.
 
 This port to 26.4.1 was written with Claude; see [CREDITS.md](CREDITS.md).
-
-## Licence
-
-Copyright (C) 2026 ThribhuwanR. Free software under the [GNU GPL, version 3 or later](LICENSE). You may use, change and share it. If
-you share it or something made from it, keep the credits, say what you changed, and publish your source under the same licence.
-The parts from SeedCrackerX, the SeedFinding libraries and luhnox's port stay under their MIT licence: see [NOTICE.md](NOTICE.md).

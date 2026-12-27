@@ -2,7 +2,6 @@
 name = "mod-seedcrackerx-continued"
 version = "0.5.1"
 edition = "2024"
-license = "GPL-3.0-or-later"
 
 [dependencies]
 horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
