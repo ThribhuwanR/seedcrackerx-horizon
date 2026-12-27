@@ -36,6 +36,8 @@ struct State {
     last_lift: usize,
     /// The number of structures for which it was said that nothing fits.
     told_none: usize,
+    /// And for which it was tried to leave each one out.
+    left_out: usize,
 }
 
 pub struct TimeMachine {
@@ -213,7 +215,14 @@ impl TimeMachine {
         let host = &data.host;
         let mut seeds: Vec<i64> = self.structure_seeds().into_iter().collect();
         seeds.sort_unstable();
-        if seeds.is_empty() || seeds.len() > Self::MOST_STRUCTURE_SEEDS {
+        if seeds.is_empty() {
+            // Nothing fits all the structures: with one left out, the dungeons can tell which of the seeds is right.
+            if let Some(seed) = self.leave_one_out(data, dungeons) {
+                self.found(data, seed);
+            }
+            return;
+        }
+        if seeds.len() > Self::MOST_STRUCTURE_SEEDS {
             return;
         }
         let wrong = Self::expected_wrong(seeds.len(), dungeons);
@@ -227,10 +236,7 @@ impl TimeMachine {
         // Some dungeons can be wrong (a spawner somebody moved, a room another one was built into). Each one left out makes
         // chance likelier, and as many may be as still rule it out, but never more than a quarter.
         let mut certain = wrong <= Self::CERTAIN_BELOW;
-        // Two dozen are enough to tell. With all of them a busy server could have more wrong ones than is worth trying.
-        let mut few = dungeons.to_vec();
-        few.sort_by_key(|d| !matches!(d.detail, Detail::Decorator(DecoratorDetail::DeepDungeon { .. })));
-        few.truncate(Self::ENOUGH_DUNGEONS);
+        let few = Self::enough(dungeons);
         let mut misses = 0;
         while fits.is_empty() && !self.should_terminate() {
             misses += 1;
@@ -245,6 +251,14 @@ impl TimeMachine {
         }
         match fits.as_slice() {
             [] => {
+                // A structure somebody built can leave only wrong seeds, so what the structures said is taken back first.
+                if let Some(seed) = self.leave_one_out(data, dungeons) {
+                    self.found(data, seed);
+                    return;
+                }
+                if self.should_terminate() {
+                    return;
+                }
                 // Once for each number of structures: every new dungeon starts this search again.
                 let structures = Self::places(&data.base_data()).len();
                 if std::mem::replace(&mut lock(&self.state).told_none, structures) != structures {
@@ -265,8 +279,7 @@ impl TimeMachine {
                     new
                 };
                 if certain {
-                    host.print_seed("Found the world seed: ${SEED}", *seed);
-                    host.world_seed_found(*seed);
+                    self.found(data, *seed);
                 } else if new {
                     host.print_seed("Probably the world seed: ${SEED} (one more dungeon will confirm it)", *seed);
                 }
@@ -276,6 +289,81 @@ impl TimeMachine {
                 host.tell(&format!("{} seeds are still possible. One more dungeon should settle it.", many.len()));
             }
         }
+    }
+
+    /// The one seed is certain.
+    fn found(&self, data: &DataStorage, seed: i64) {
+        self.set_known(seed);
+        data.host.print_seed("Found the world seed: ${SEED}", seed);
+        data.host.world_seed_found(seed);
+    }
+
+    /// With this many structure seeds or fewer, a dungeon may be wrong as well as a structure: past it that takes too long.
+    const FEW_STRUCTURE_SEEDS: usize = 1000;
+
+    /// One of the structures may not be the world's own. Leaves out each in turn and asks the dungeons about every seed the
+    /// others allow: a seed only comes out when it is the only one and chance is ruled out. Done once for each number of
+    /// structures, as soon as there are dungeons enough to decide.
+    fn leave_one_out(&self, data: &DataStorage, dungeons: &[FeatureData]) -> Option<i64> {
+        let places = Self::places(&data.base_data());
+        if lock(&self.state).left_out == places.len() {
+            return None;
+        }
+        // The quickest first, as many as one search may take and the dungeons can go through.
+        let mut rests: Vec<(Outlook, Vec<Place>)> = (0..places.len())
+            .map(|i| {
+                let rest: Vec<Place> = places.iter().enumerate().filter(|(n, _)| *n != i).map(|(_, p)| *p).collect();
+                (Outlook::of(&rest), rest)
+            })
+            .filter(|(o, _)| o.is_ready())
+            .collect();
+        rests.sort_by(|a, b| a.0.work.total_cmp(&b.0.work));
+        let (mut work, mut expected) = (0.0, 0.0);
+        rests.retain(|(o, _)| {
+            let take = work + o.work <= lift::MOST_WORK && expected + o.seeds <= lift::MOST_SEEDS;
+            if take {
+                work += o.work;
+                expected += o.seeds;
+            }
+            take
+        });
+        if rests.is_empty() || Self::expected_wrong(expected.ceil().max(1.0) as usize, dungeons) > Self::CERTAIN_BELOW {
+            return None;
+        }
+        data.host.tell("The structures and dungeons don't agree. Trying without each structure in turn.");
+        let stop = || self.should_terminate();
+        let mut seeds: Vec<i64> = rests.iter().flat_map(|(_, rest)| lift::search(rest, self.threads(), &stop)).map(|s| s as i64).collect();
+        seeds.sort_unstable();
+        seeds.dedup();
+        if self.should_terminate() || Self::expected_wrong(seeds.len(), dungeons) > Self::CERTAIN_BELOW {
+            return None;
+        }
+        lock(&self.state).left_out = places.len();
+        let mut fits = self.fitting(&seeds, dungeons, 0);
+        if seeds.len() <= Self::FEW_STRUCTURE_SEEDS {
+            let few = Self::enough(dungeons);
+            for misses in 1..=few.len() / 4 {
+                if !fits.is_empty() || self.should_terminate() || Self::expected_wrong_but(seeds.len(), &few, misses) > Self::CERTAIN_BELOW {
+                    break;
+                }
+                fits = self.fitting(&seeds, &few, misses);
+            }
+        }
+        match fits.as_slice() {
+            [seed] if !self.should_terminate() => {
+                data.host.tell("One of the structures doesn't fit the others, so it was left out.");
+                Some(*seed)
+            }
+            _ => None,
+        }
+    }
+
+    /// Two dozen dungeons are enough to tell. With all of them a busy server could have more wrong ones than is worth trying.
+    fn enough(dungeons: &[FeatureData]) -> Vec<FeatureData> {
+        let mut few = dungeons.to_vec();
+        few.sort_by_key(|d| !matches!(d.detail, Detail::Decorator(DecoratorDetail::DeepDungeon { .. })));
+        few.truncate(Self::ENOUGH_DUNGEONS);
+        few
     }
 
     /// The full seeds that fit all the dungeons but `misses` of them.

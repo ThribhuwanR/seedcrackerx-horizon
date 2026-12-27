@@ -157,3 +157,57 @@ fn the_quick_dungeon_test_agrees_with_the_plain_one() {
     let all = Dungeons::new(&data);
     assert!(all.fit(WORLD, 0) && !all.fit(WORLD + 1, 0) && all.fit(WORLD + 1, data.len()));
 }
+
+/// The real finds, some of them, with one that the seed does not put there; dungeons arrive after it. What came out, and what was said.
+fn with_a_fake(real: usize, fake: (&str, i32, i32), dungeons: usize) -> (Option<i64>, Vec<String>, std::time::Duration) {
+    use mod_seedcrackerx_continued::scx_cracker_storage::DataStorage;
+    use std::sync::{Arc, Mutex};
+    struct Said(Mutex<Vec<String>>, Mutex<Option<i64>>);
+    impl mod_seedcrackerx_continued::scx_cracker_data::Host for Said {
+        fn tell(&self, m: &str) {
+            self.0.lock().unwrap().push(m.to_owned());
+        }
+        fn debug(&self, _: &str) {}
+        fn print_seed(&self, _: &str, _: i64) {}
+        fn version(&self) -> MCVersion {
+            MCVersion::latest()
+        }
+        fn world_seed_found(&self, seed: i64) {
+            *self.1.lock().unwrap() = Some(seed);
+        }
+    }
+    let features = Features::new(MCVersion::latest());
+    let host = Arc::new(Said(Mutex::default(), Mutex::default()));
+    let storage = DataStorage::new(host.clone());
+    let read = |l: String| mod_seedcrackerx_continued::scx_save::read(&l, &features).unwrap();
+    let t = Instant::now();
+    let mut lines = vec![format!("{};{};{}", fake.0, fake.1, fake.2)];
+    lines.extend(FOUND[..real].iter().map(|(n, x, z)| format!("{n};{x};{z}")));
+    lines.extend(DUNGEONS[..dungeons].iter().map(|(x, y, z)| format!("dungeon;{x};{y};{z}")));
+    // One at a time, as they come in the game.
+    for l in lines {
+        storage.add_base_data(read(l), Arc::new(|s: &DataStorage| s.get_time_machine().poke(s, None)));
+        while let Some(t) = storage.tick() {
+            t.join().unwrap();
+        }
+    }
+    let out = (*host.1.lock().unwrap(), host.0.lock().unwrap().clone(), t.elapsed());
+    out
+}
+
+#[test]
+#[ignore = "slow without --release"]
+fn a_fake_structure_is_left_out_once_the_dungeons_say_so() {
+    // A chest on a beach, a witch hut and a temple, each where the seed has none.
+    for fake in [("buried_treasure", 40, 41), ("swamp_hut", 70, 5), ("desert_pyramid", -40, 12)] {
+        for real in 4..=8 {
+            let (seed, said, took) = with_a_fake(real, fake, 12);
+            println!("{} and {real} real ones: {seed:?} in {took:.1?}\n    {}", fake.0, said.join("\n    "));
+            if real >= 5 {
+                assert_eq!(seed, Some(WORLD), "{fake:?} {real}");
+            } else {
+                assert!(seed.is_none_or(|s| s == WORLD));
+            }
+        }
+    }
+}

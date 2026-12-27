@@ -1,5 +1,10 @@
 # What changed
 
+## 0.5.3 (not released yet)
+
+- Fixed: a structure somebody built, found among the first few, could keep the seed from ever being found. When the dungeons don't
+  agree with the structures, the search now tries without each structure in turn.
+
 ## 0.5.2 (27 December 2026)
 
 - Desert temples, jungle temples and witch huts are recognised by a few telling blocks instead of their whole layout. One with
