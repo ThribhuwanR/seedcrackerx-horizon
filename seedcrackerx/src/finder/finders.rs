@@ -2,7 +2,6 @@
 // and what it recognises it hands to the DataStorage as data of a feature, with the outline to draw. Written from the Java
 // finder by finder; where a finder looks (the search positions) is built in finder.rs, and the blocks of a structure in
 // structures_dsl.rs.
-use super::scx_biome::Category as BiomeCategory;
 use super::scx_cracker_data::{DataAddedEvent, PillarData};
 use super::scx_cracker_storage::DataStorage;
 use super::scx_cracker_time_machine::Phase;
@@ -324,7 +323,7 @@ impl Finder for MonumentFinder {
         let Some(feature) = structure_feature(&ctx.features.monument) else { return Vec::new() };
         let chunk_pos = self.base.chunk_pos;
         let biome = noise_biome_at(level, chunk_pos, 64);
-        if super::scx_biome::get(biome).map(|b| b.category) != Some(BiomeCategory::Ocean) {
+        if !super::scx_biome::is_ocean(biome) {
             return Vec::new();
         }
         let mut combined = Vec::new();

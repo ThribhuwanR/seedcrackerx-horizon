@@ -316,7 +316,6 @@ impl Structure {
     /// `isValidBiome`.
     pub fn is_valid_biome(&self, biome: i32) -> bool {
         use biomes::*;
-        let category = super::scx_biome::get(biome).map(|b| b.category);
         match self.class {
             StructureClass::BuriedTreasure => biome == BEACH || biome == SNOWY_BEACH,
             StructureClass::DesertPyramid => biome == DESERT || biome == DESERT_HILLS,
@@ -325,7 +324,7 @@ impl Structure {
             StructureClass::JunglePyramid => biome == JUNGLE || biome == JUNGLE_HILLS || biome == BAMBOO_JUNGLE || biome == BAMBOO_JUNGLE_HILLS,
             StructureClass::Monument => biome == DEEP_COLD_OCEAN || biome == DEEP_FROZEN_OCEAN || biome == DEEP_LUKEWARM_OCEAN || biome == DEEP_OCEAN || biome == DEEP_WARM_OCEAN,
             StructureClass::PillagerOutpost => biome == PLAINS || biome == DESERT || biome == SAVANNA || biome == TAIGA || biome == SNOWY_TUNDRA,
-            StructureClass::Shipwreck => category == Some(super::scx_biome::Category::Ocean) || biome == BEACH || biome == SNOWY_BEACH,
+            StructureClass::Shipwreck => super::scx_biome::is_ocean(biome) || biome == BEACH || biome == SNOWY_BEACH,
             StructureClass::SwampHut => biome == SWAMP,
             StructureClass::TrialChambers => true,
             StructureClass::Village => {

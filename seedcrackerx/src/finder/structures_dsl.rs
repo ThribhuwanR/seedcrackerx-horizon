@@ -1,287 +1,48 @@
-// The buildStructure methods of the finders, written out from the Java by tools/gen_dsl.py, statement for statement.
-// A PieceFinder compares the world with the block of each state it was given, so a state is the name of its block.
+// What each structure is known by. A PieceFinder compares the world with the block of each state it was given, so a state is the
+// name of its block.
+//
+// The temples and the witch hut are known by a few telling blocks, picked for this mod; they are not a copy of the building. The
+// others are written out from SeedCrackerX's own finders.
 use super::scx_finder_piece::PieceFinder;
 
-#[allow(clippy::all, non_snake_case, unused_mut, unused_variables, unused_assignments, unused_parens)]
+/// A desert temple: the terracotta star in its floor. Blue in the middle, orange at the four tips and at the four corners between.
 pub fn desert_pyramid(f: &mut PieceFinder) {
-    let blockState_1 = "sandstone_stairs";
-    let blockState_2 = "sandstone_stairs";
-    let blockState_3 = "sandstone_stairs";
-    let blockState_4 = "sandstone_stairs";
-    f.fill_with_outline(0, 0, 0, 4, 9, 4, "sandstone", "air", false);
-    f.fill_with_outline(1, 10, 1, 3, 10, 3, "sandstone", "sandstone", false);
-    f.add_block(blockState_1, 2, 10, 0);
-    f.add_block(blockState_2, 2, 10, 4);
-    f.add_block(blockState_3, 0, 10, 2);
-    f.add_block(blockState_4, 4, 10, 2);
-    f.fill_with_outline(f.width - 5, 0, 0, f.width - 1, 9, 4, "sandstone", "air", false);
-    f.fill_with_outline(f.width - 4, 10, 1, f.width - 2, 10, 3, "sandstone", "sandstone", false);
-    f.add_block(blockState_1, f.width - 3, 10, 0);
-    f.add_block(blockState_2, f.width - 3, 10, 4);
-    f.add_block(blockState_3, f.width - 5, 10, 2);
-    f.add_block(blockState_4, f.width - 1, 10, 2);
-    f.fill_with_outline(8, 0, 0, 12, 4, 4, "sandstone", "air", false);
-    f.fill_with_outline(9, 1, 0, 11, 3, 4, "air", "air", false);
-    f.add_block("cut_sandstone", 9, 1, 1);
-    f.add_block("cut_sandstone", 9, 2, 1);
-    f.add_block("cut_sandstone", 9, 3, 1);
-    f.add_block("cut_sandstone", 10, 3, 1);
-    f.add_block("cut_sandstone", 11, 3, 1);
-    f.add_block("cut_sandstone", 11, 2, 1);
-    f.add_block("cut_sandstone", 11, 1, 1);
-    f.fill_with_outline(4, 1, 1, 8, 3, 3, "sandstone", "air", false);
-    f.fill_with_outline(4, 1, 2, 8, 2, 2, "air", "air", false);
-    f.fill_with_outline(12, 1, 1, 16, 3, 3, "sandstone", "air", false);
-    f.fill_with_outline(12, 1, 2, 16, 2, 2, "air", "air", false);
-    f.fill_with_outline(5, 4, 5, f.width - 6, 4, f.depth - 6, "sandstone", "sandstone", false);
-    f.fill_with_outline(9, 4, 9, 11, 4, 11, "air", "air", false);
-    f.fill_with_outline(8, 1, 8, 8, 3, 8, "cut_sandstone", "cut_sandstone", false);
-    f.fill_with_outline(12, 1, 8, 12, 3, 8, "cut_sandstone", "cut_sandstone", false);
-    f.fill_with_outline(8, 1, 12, 8, 3, 12, "cut_sandstone", "cut_sandstone", false);
-    f.fill_with_outline(12, 1, 12, 12, 3, 12, "cut_sandstone", "cut_sandstone", false);
-    f.fill_with_outline(1, 1, 5, 4, 4, 11, "sandstone", "sandstone", false);
-    f.fill_with_outline(f.width - 5, 1, 5, f.width - 2, 4, 11, "sandstone", "sandstone", false);
-    f.fill_with_outline(6, 7, 9, 6, 7, 11, "sandstone", "sandstone", false);
-    f.fill_with_outline(f.width - 7, 7, 9, f.width - 7, 7, 11, "sandstone", "sandstone", false);
-    f.fill_with_outline(5, 5, 9, 5, 7, 11, "cut_sandstone", "cut_sandstone", false);
-    f.fill_with_outline(f.width - 6, 5, 9, f.width - 6, 7, 11, "cut_sandstone", "cut_sandstone", false);
-    f.add_block("air", 5, 5, 10);
-    f.add_block("air", 5, 6, 10);
-    f.add_block("air", 6, 6, 10);
-    f.add_block("air", f.width - 6, 5, 10);
-    f.add_block("air", f.width - 6, 6, 10);
-    f.add_block("air", f.width - 7, 6, 10);
-    f.fill_with_outline(2, 4, 4, 2, 6, 4, "air", "air", false);
-    f.fill_with_outline(f.width - 3, 4, 4, f.width - 3, 6, 4, "air", "air", false);
-    f.add_block(blockState_1, 2, 4, 5);
-    f.add_block(blockState_1, 2, 3, 4);
-    f.add_block(blockState_1, f.width - 3, 4, 5);
-    f.add_block(blockState_1, f.width - 3, 3, 4);
-    f.fill_with_outline(1, 1, 3, 2, 2, 3, "sandstone", "sandstone", false);
-    f.fill_with_outline(f.width - 3, 1, 3, f.width - 2, 2, 3, "sandstone", "sandstone", false);
-    f.add_block("sandstone", 1, 1, 2);
-    f.add_block("sandstone", f.width - 2, 1, 2);
-    f.add_block("sandstone_slab", 1, 2, 2);
-    f.add_block("sandstone_slab", f.width - 2, 2, 2);
-    f.add_block(blockState_4, 2, 1, 2);
-    f.add_block(blockState_3, f.width - 3, 1, 2);
-    f.fill_with_outline(4, 3, 5, 4, 3, 17, "sandstone", "sandstone", false);
-    f.fill_with_outline(f.width - 5, 3, 5, f.width - 5, 3, 17, "sandstone", "sandstone", false);
-    f.fill_with_outline(3, 1, 5, 4, 2, 16, "air", "air", false);
-    f.fill_with_outline(f.width - 6, 1, 5, f.width - 5, 2, 16, "air", "air", false);
-    let mut int_7: i32 = 0;
-    let mut int_7: i32 = 5;
-    while int_7 <= 17 {
-        f.add_block("cut_sandstone", 4, 1, int_7);
-        f.add_block("chiseled_sandstone", 4, 2, int_7);
-        f.add_block("cut_sandstone", f.width - 5, 1, int_7);
-        f.add_block("chiseled_sandstone", f.width - 5, 2, int_7);
-        int_7 += 2;
+    let (x, z) = (f.width / 2, f.depth / 2);
+    f.add_block("blue_terracotta", x, 0, z);
+    for (a, b) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+        f.add_block("orange_terracotta", x + 3 * a, 0, z + 3 * b);
     }
-    f.add_block("orange_terracotta", 10, 0, 7);
-    f.add_block("orange_terracotta", 10, 0, 8);
-    f.add_block("orange_terracotta", 9, 0, 9);
-    f.add_block("orange_terracotta", 11, 0, 9);
-    f.add_block("orange_terracotta", 8, 0, 10);
-    f.add_block("orange_terracotta", 12, 0, 10);
-    f.add_block("orange_terracotta", 7, 0, 10);
-    f.add_block("orange_terracotta", 13, 0, 10);
-    f.add_block("orange_terracotta", 9, 0, 11);
-    f.add_block("orange_terracotta", 11, 0, 11);
-    f.add_block("orange_terracotta", 10, 0, 12);
-    f.add_block("orange_terracotta", 10, 0, 13);
-    f.add_block("blue_terracotta", 10, 0, 10);
-    let mut int_7: i32 = 0;
-    while int_7 <= f.width - 1 {
-        f.add_block("cut_sandstone", int_7, 2, 1);
-        f.add_block("orange_terracotta", int_7, 2, 2);
-        f.add_block("cut_sandstone", int_7, 2, 3);
-        f.add_block("cut_sandstone", int_7, 3, 1);
-        f.add_block("orange_terracotta", int_7, 3, 2);
-        f.add_block("cut_sandstone", int_7, 3, 3);
-        f.add_block("orange_terracotta", int_7, 4, 1);
-        f.add_block("chiseled_sandstone", int_7, 4, 2);
-        f.add_block("orange_terracotta", int_7, 4, 3);
-        f.add_block("cut_sandstone", int_7, 5, 1);
-        f.add_block("orange_terracotta", int_7, 5, 2);
-        f.add_block("cut_sandstone", int_7, 5, 3);
-        f.add_block("orange_terracotta", int_7, 6, 1);
-        f.add_block("chiseled_sandstone", int_7, 6, 2);
-        f.add_block("orange_terracotta", int_7, 6, 3);
-        f.add_block("orange_terracotta", int_7, 7, 1);
-        f.add_block("orange_terracotta", int_7, 7, 2);
-        f.add_block("orange_terracotta", int_7, 7, 3);
-        f.add_block("cut_sandstone", int_7, 8, 1);
-        f.add_block("cut_sandstone", int_7, 8, 2);
-        f.add_block("cut_sandstone", int_7, 8, 3);
-        int_7 += f.width - 1;
+    for (a, b) in [(1, 1), (1, -1), (-1, 1), (-1, -1)] {
+        f.add_block("orange_terracotta", x + a, 0, z + b);
     }
-    let mut int_7: i32 = 2;
-    while int_7 <= f.width - 3 {
-        f.add_block("cut_sandstone", int_7 - 1, 2, 0);
-        f.add_block("orange_terracotta", int_7, 2, 0);
-        f.add_block("cut_sandstone", int_7 + 1, 2, 0);
-        f.add_block("cut_sandstone", int_7 - 1, 3, 0);
-        f.add_block("orange_terracotta", int_7, 3, 0);
-        f.add_block("cut_sandstone", int_7 + 1, 3, 0);
-        f.add_block("orange_terracotta", int_7 - 1, 4, 0);
-        f.add_block("chiseled_sandstone", int_7, 4, 0);
-        f.add_block("orange_terracotta", int_7 + 1, 4, 0);
-        f.add_block("cut_sandstone", int_7 - 1, 5, 0);
-        f.add_block("orange_terracotta", int_7, 5, 0);
-        f.add_block("cut_sandstone", int_7 + 1, 5, 0);
-        f.add_block("orange_terracotta", int_7 - 1, 6, 0);
-        f.add_block("chiseled_sandstone", int_7, 6, 0);
-        f.add_block("orange_terracotta", int_7 + 1, 6, 0);
-        f.add_block("orange_terracotta", int_7 - 1, 7, 0);
-        f.add_block("orange_terracotta", int_7, 7, 0);
-        f.add_block("orange_terracotta", int_7 + 1, 7, 0);
-        f.add_block("cut_sandstone", int_7 - 1, 8, 0);
-        f.add_block("cut_sandstone", int_7, 8, 0);
-        f.add_block("cut_sandstone", int_7 + 1, 8, 0);
-        int_7 += f.width - 3 - 2;
-    }
-    f.fill_with_outline(8, 4, 0, 12, 6, 0, "cut_sandstone", "cut_sandstone", false);
-    f.add_block("air", 8, 6, 0);
-    f.add_block("air", 12, 6, 0);
-    f.add_block("orange_terracotta", 9, 5, 0);
-    f.add_block("chiseled_sandstone", 10, 5, 0);
-    f.add_block("orange_terracotta", 11, 5, 0);
-    f.fill_with_outline(8, -14, 8, 12, -11, 12, "cut_sandstone", "cut_sandstone", false);
-    f.fill_with_outline(8, -10, 8, 12, -10, 12, "chiseled_sandstone", "chiseled_sandstone", false);
-    f.fill_with_outline(8, -9, 8, 12, -9, 12, "cut_sandstone", "cut_sandstone", false);
-    f.fill_with_outline(8, -8, 8, 12, -1, 12, "sandstone", "sandstone", false);
-    f.fill_with_outline(9, -11, 9, 11, -1, 11, "air", "air", false);
-    f.add_block("stone_pressure_plate", 10, -11, 10);
-    f.fill_with_outline(9, -13, 9, 11, -13, 11, "tnt", "air", false);
-    f.add_block("air", 8, -11, 10);
-    f.add_block("air", 8, -10, 10);
-    f.add_block("chiseled_sandstone", 7, -10, 10);
-    f.add_block("cut_sandstone", 7, -11, 10);
-    f.add_block("air", 12, -11, 10);
-    f.add_block("air", 12, -10, 10);
-    f.add_block("chiseled_sandstone", 13, -10, 10);
-    f.add_block("cut_sandstone", 13, -11, 10);
-    f.add_block("air", 10, -11, 8);
-    f.add_block("air", 10, -10, 8);
-    f.add_block("chiseled_sandstone", 10, -10, 7);
-    f.add_block("cut_sandstone", 10, -11, 7);
-    f.add_block("air", 10, -11, 12);
-    f.add_block("air", 10, -10, 12);
-    f.add_block("chiseled_sandstone", 10, -10, 13);
-    f.add_block("cut_sandstone", 10, -11, 13);
 }
 
-#[allow(clippy::all, non_snake_case, unused_mut, unused_variables, unused_assignments, unused_parens)]
+/// A jungle temple: the wide cobblestone step at the door, and the two stairways that climb side by side inside.
 pub fn jungle_pyramid(f: &mut PieceFinder) {
-    let eastStairs = "cobblestone_stairs";
-    let westStairs = "cobblestone_stairs";
-    let southStairs = "cobblestone_stairs";
-    let northStairs = "cobblestone_stairs";
-    f.add_block(northStairs, 5, 9, 6);
-    f.add_block(northStairs, 6, 9, 6);
-    f.add_block(southStairs, 5, 9, 8);
-    f.add_block(southStairs, 6, 9, 8);
-    f.add_block(northStairs, 4, 0, 0);
-    f.add_block(northStairs, 5, 0, 0);
-    f.add_block(northStairs, 6, 0, 0);
-    f.add_block(northStairs, 7, 0, 0);
-    f.add_block(northStairs, 4, 1, 8);
-    f.add_block(northStairs, 4, 2, 9);
-    f.add_block(northStairs, 4, 3, 10);
-    f.add_block(northStairs, 7, 1, 8);
-    f.add_block(northStairs, 7, 2, 9);
-    f.add_block(northStairs, 7, 3, 10);
-    f.add_block(eastStairs, 4, 4, 5);
-    f.add_block(westStairs, 7, 4, 5);
-    f.add_block("tripwire_hook", 1, -3, 8);
-    f.add_block("tripwire_hook", 4, -3, 8);
-    f.add_block("tripwire", 2, -3, 8);
-    f.add_block("tripwire", 3, -3, 8);
-    let blockState_5 = "redstone_wire";
-    f.add_block("redstone_wire", 5, -3, 7);
-    f.add_block(blockState_5, 5, -3, 6);
-    f.add_block(blockState_5, 5, -3, 5);
-    f.add_block(blockState_5, 5, -3, 4);
-    f.add_block(blockState_5, 5, -3, 3);
-    f.add_block(blockState_5, 5, -3, 2);
-    f.add_block("redstone_wire", 5, -3, 1);
-    f.add_block("redstone_wire", 4, -3, 1);
-    f.add_block("mossy_cobblestone", 3, -3, 1);
-    f.add_block("vine", 3, -2, 2);
-    f.add_block("tripwire_hook", 7, -3, 1);
-    f.add_block("tripwire_hook", 7, -3, 5);
-    f.add_block("tripwire", 7, -3, 2);
-    f.add_block("tripwire", 7, -3, 3);
-    f.add_block("tripwire", 7, -3, 4);
-    f.add_block("redstone_wire", 8, -3, 6);
-    f.add_block("redstone_wire", 9, -3, 6);
-    f.add_block("redstone_wire", 9, -3, 5);
-    f.add_block("mossy_cobblestone", 9, -3, 4);
-    f.add_block("redstone_wire", 9, -2, 4);
-    f.add_block("vine", 8, -1, 3);
-    f.add_block("vine", 8, -2, 3);
-    f.add_block("mossy_cobblestone", 9, -3, 2);
-    f.add_block("mossy_cobblestone", 8, -3, 1);
-    f.add_block("mossy_cobblestone", 4, -3, 5);
-    f.add_block("mossy_cobblestone", 5, -2, 5);
-    f.add_block("mossy_cobblestone", 5, -1, 5);
-    f.add_block("mossy_cobblestone", 6, -3, 5);
-    f.add_block("mossy_cobblestone", 7, -2, 5);
-    f.add_block("mossy_cobblestone", 7, -1, 5);
-    f.add_block("mossy_cobblestone", 8, -3, 5);
-    f.add_block("chiseled_stone_bricks", 8, -2, 11);
-    f.add_block("chiseled_stone_bricks", 9, -2, 11);
-    f.add_block("chiseled_stone_bricks", 10, -2, 11);
-    let blockState_6 = "lever";
-    f.add_block(blockState_6, 8, -2, 12);
-    f.add_block(blockState_6, 9, -2, 12);
-    f.add_block(blockState_6, 10, -2, 12);
-    f.add_block("mossy_cobblestone", 10, -2, 9);
-    f.add_block("redstone_wire", 8, -2, 9);
-    f.add_block("redstone_wire", 8, -2, 10);
-    f.add_block("redstone_wire", 10, -1, 9);
-    f.add_block("sticky_piston", 9, -2, 8);
-    f.add_block("sticky_piston", 10, -2, 8);
-    f.add_block("sticky_piston", 10, -1, 8);
-    f.add_block("repeater", 10, -2, 10);
+    const STAIRS: &str = "cobblestone_stairs";
+    for x in 4..8 {
+        f.add_block(STAIRS, x, 0, 0);
+    }
+    for step in 1..4 {
+        for x in [4, 7] {
+            f.add_block(STAIRS, x, step, step + 7);
+        }
+    }
 }
 
-#[allow(clippy::all, non_snake_case, unused_mut, unused_variables, unused_assignments, unused_parens)]
+/// A witch hut: a crafting table next to a cauldron, with spruce planks under, over and behind both. A player could build that
+/// much as a kitchen, so the potted red mushroom in the window and the oak posts at the two back corners must be there too.
 pub fn swamp_hut(f: &mut PieceFinder) {
-    f.fill_with_outline(1, 1, 1, 5, 1, 7, "spruce_planks", "spruce_planks", false);
-    f.fill_with_outline(1, 4, 2, 5, 4, 7, "spruce_planks", "spruce_planks", false);
-    f.fill_with_outline(2, 1, 0, 4, 1, 0, "spruce_planks", "spruce_planks", false);
-    f.fill_with_outline(2, 2, 2, 3, 3, 2, "spruce_planks", "spruce_planks", false);
-    f.fill_with_outline(1, 2, 3, 1, 3, 6, "spruce_planks", "spruce_planks", false);
-    f.fill_with_outline(5, 2, 3, 5, 3, 6, "spruce_planks", "spruce_planks", false);
-    f.fill_with_outline(2, 2, 7, 4, 3, 7, "spruce_planks", "spruce_planks", false);
-    f.fill_with_outline(1, 0, 2, 1, 3, 2, "oak_log", "oak_log", false);
-    f.fill_with_outline(5, 0, 2, 5, 3, 2, "oak_log", "oak_log", false);
-    f.fill_with_outline(1, 0, 7, 1, 3, 7, "oak_log", "oak_log", false);
-    f.fill_with_outline(5, 0, 7, 5, 3, 7, "oak_log", "oak_log", false);
-    f.add_block("oak_fence", 2, 3, 2);
-    f.add_block("oak_fence", 3, 3, 7);
-    f.add_block("air", 1, 3, 4);
-    f.add_block("air", 5, 3, 4);
-    f.add_block("air", 5, 3, 5);
+    for (x, block) in [(3, "crafting_table"), (4, "cauldron")] {
+        f.add_block(block, x, 2, 6);
+        for (y, z) in [(1, 6), (4, 6), (2, 7)] {
+            f.add_block("spruce_planks", x, y, z);
+        }
+    }
     f.add_block("potted_red_mushroom", 1, 3, 5);
-    f.add_block("crafting_table", 3, 2, 6);
-    f.add_block("cauldron", 4, 2, 6);
-    f.add_block("oak_fence", 1, 2, 1);
-    f.add_block("oak_fence", 5, 2, 1);
-    let northStairs = "spruce_stairs";
-    let eastStairs = "spruce_stairs";
-    let westStairs = "spruce_stairs";
-    let southStairs = "spruce_stairs";
-    f.fill_with_outline(0, 4, 1, 6, 4, 1, northStairs, northStairs, false);
-    f.fill_with_outline(0, 4, 2, 0, 4, 7, eastStairs, eastStairs, false);
-    f.fill_with_outline(6, 4, 2, 6, 4, 7, westStairs, westStairs, false);
-    f.fill_with_outline(0, 4, 8, 6, 4, 8, southStairs, southStairs, false);
-    f.add_block(northStairs, 0, 4, 1);
-    f.add_block(northStairs, 6, 4, 1);
-    f.add_block(southStairs, 0, 4, 8);
-    f.add_block(southStairs, 6, 4, 8);
+    for x in [1, 5] {
+        f.add_block("oak_log", x, 2, 7);
+    }
 }
 
 #[allow(clippy::all, non_snake_case, unused_mut, unused_variables, unused_assignments, unused_parens)]

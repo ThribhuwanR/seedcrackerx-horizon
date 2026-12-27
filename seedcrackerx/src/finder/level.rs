@@ -155,15 +155,9 @@ pub fn biome_fixer_swap(path: &str) -> i32 {
     let renamed = match path {
         // renamed
         "snowy_plains" => biomes::SNOWY_TUNDRA,
-        "old_growth_birch_forest" => biomes::TALL_BIRCH_FOREST,
-        "old_growth_pine_taiga" => biomes::GIANT_TREE_TAIGA,
-        "old_growth_spruce_taiga" => biomes::GIANT_TREE_TAIGA,
-        "windswept_hills" => biomes::EXTREME_HILLS,
+        "windswept_hills" => biomes::MOUNTAINS,
         "windswept_forest" => biomes::WOODED_MOUNTAINS,
         "windswept_gravelly_hills" => biomes::GRAVELLY_MOUNTAINS,
-        "windswept_savanna" => biomes::SHATTERED_SAVANNA,
-        "sparse_jungle" => biomes::JUNGLE_EDGE,
-        "stony_shore" => biomes::STONE_SHORE,
         // new
         "meadow" => biomes::PLAINS,
         "grove" => biomes::TAIGA,
@@ -172,8 +166,8 @@ pub fn biome_fixer_swap(path: &str) -> i32 {
         "jagged_peaks" => biomes::TAIGA,
         "stony_peaks" => biomes::TAIGA,
         "mangrove_swamp" => biomes::SWAMP,
-        // unsure what to do with those, they return THE_VOID for now: dripstone_caves, lush_caves, deep_dark
-        other => return scx_biome::by_name(other).map_or(biomes::THE_VOID, |b| b.id),
+        // A biome no finder asks about is the void.
+        other => return scx_biome::by_name(other).unwrap_or(biomes::THE_VOID),
     };
     renamed
 }

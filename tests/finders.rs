@@ -248,21 +248,103 @@ fn pyramid_of_the_game_against_the_finder() {
 }
 
 #[test]
-fn a_plant_grown_over_an_air_cell_of_a_pyramid_does_not_hide_it() {
-    // Measured on a generated world: dry grass stood where the structure holds air and the exact compare missed the pyramid.
+fn a_pyramid_is_known_by_the_star_in_its_floor_alone() {
     let ctx = context();
     let level = MockLevel::new(Dimension::Overworld, "desert");
     let chunk = ChunkPos::new(-7, 12);
     let center = BlockPos::new(chunk.x * 16, 70, chunk.z * 16);
     let piece = piece_of(PieceKind::Piece, Direction::West, [21, 15, 21], dsl::desert_pyramid);
     place(&level, &piece, center);
-    let air = piece.blocks().iter().find(|(_, b)| *b == "air").map(|(k, _)| center.offset_pos(*k)).unwrap();
-    level.set(air.x, air.y, air.z, "short_dry_grass");
-    let found: Vec<BlockPos> = TempleFinder::create_desert_pyramid(&ctx, &level, chunk).into_iter().flat_map(|mut f| f.find_in_chunk(&ctx, &level)).collect();
-    assert!(found.contains(&center));
-    level.set(air.x, air.y, air.z, "stone");
-    let found: Vec<BlockPos> = TempleFinder::create_desert_pyramid(&ctx, &level, chunk).into_iter().flat_map(|mut f| f.find_in_chunk(&ctx, &level)).collect();
-    assert!(!found.contains(&center));
+    // Whatever stands on it or was built around it.
+    level.set(center.x + 10, center.y + 1, center.z + 10, "short_dry_grass");
+    level.set(center.x + 2, center.y + 4, center.z + 2, "stone");
+    let find = || TempleFinder::create_desert_pyramid(&ctx, &level, chunk).into_iter().flat_map(|mut f| f.find_in_chunk(&ctx, &level)).any(|p| p == center);
+    assert!(find());
+    // One block of the star gone: no longer sure.
+    level.set(center.x + 13, center.y, center.z + 10, "sand");
+    assert!(!find());
+}
+
+#[test]
+fn a_look_alike_is_not_a_temple() {
+    type Create = fn(&FinderContext, &dyn Level, ChunkPos) -> Vec<Box<dyn Finder>>;
+    let all: [(&str, [i32; 3], fn(&mut PieceFinder), Create); 3] = [
+        ("desert", [21, 15, 21], dsl::desert_pyramid, TempleFinder::create_desert_pyramid),
+        ("jungle", [12, 10, 15], dsl::jungle_pyramid, TempleFinder::create_jungle_pyramid),
+        ("swamp", [7, 7, 9], dsl::swamp_hut, TempleFinder::create_swamp_hut),
+    ];
+    let chunk = ChunkPos::new(5, -9);
+    let at = BlockPos::new(chunk.x * 16, 70, chunk.z * 16);
+    let count = |level: &MockLevel, create: Create| {
+        let ctx = context();
+        // The chunks round it too: a structure must not be put down to a neighbour.
+        for (dx, dz) in (-2..=2).flat_map(|x| (-2..=2).map(move |z| (x, z))) {
+            create(&ctx, level, ChunkPos::new(chunk.x + dx, chunk.z + dz)).iter_mut().for_each(|f| drop(f.find_in_chunk(&ctx, level)));
+        }
+        stored(&ctx)
+    };
+    for (biome, size, build, create) in all {
+        for d in Direction::HORIZONTAL {
+            let piece = piece_of(PieceKind::Piece, d, size, build);
+            let real = MockLevel::new(Dimension::Overworld, biome);
+            place(&real, &piece, at);
+            assert_eq!(count(&real, create).iter().map(|s| (s.0, s.1)).collect::<Vec<_>>(), vec![(5, -9)], "{biome} {d:?}");
+            // Built one block off, or in another biome.
+            for (dx, dz) in [(1, 0), (0, 1), (-1, 0), (0, -1)] {
+                let moved = MockLevel::new(Dimension::Overworld, biome);
+                place(&moved, &piece, at.offset(dx, 0, dz));
+                assert!(count(&moved, create).is_empty(), "{biome} {d:?} moved {dx} {dz}");
+            }
+            let elsewhere = MockLevel::new(Dimension::Overworld, "plains");
+            place(&elsewhere, &piece, at);
+            assert!(count(&elsewhere, create).is_empty());
+            // Any one of its blocks missing.
+            for (key, _) in piece.blocks() {
+                let p = at.offset_pos(*key);
+                let broken = MockLevel::new(Dimension::Overworld, biome);
+                place(&broken, &piece, at);
+                broken.set(p.x, p.y, p.z, "dirt");
+                assert!(count(&broken, create).is_empty(), "{biome} {d:?} without {key:?}");
+            }
+        }
+    }
+    // A kitchen in a swamp: table, cauldron and planks in the very place a hut has them, and nothing else of a hut.
+    let kitchen = MockLevel::new(Dimension::Overworld, "swamp");
+    let hut = piece_of(PieceKind::Piece, Direction::North, [7, 7, 9], dsl::swamp_hut);
+    for (key, block) in hut.blocks().iter().filter(|(_, b)| ["crafting_table", "cauldron", "spruce_planks"].contains(b)) {
+        let p = at.offset_pos(*key);
+        kitchen.set(p.x, p.y, p.z, block);
+    }
+    assert!(count(&kitchen, TempleFinder::create_swamp_hut).is_empty());
+}
+
+#[test]
+fn a_plant_grown_over_an_air_cell_does_not_hide_a_structure() {
+    let level = MockLevel::new(Dimension::Overworld, "desert");
+    let mut piece = PieceFinder::new(PieceKind::Piece, Some(Direction::North), [2, 2, 2]);
+    piece.add_block("sandstone", 0, 0, 0);
+    piece.add_block("air", 0, 1, 0);
+    piece.search_positions = Arc::new(vec![BlockPos::new(0, 70, 0)]);
+    let center = BlockPos::new(0, 70, 0);
+    place(&level, &piece, center);
+    let air = center.offset_pos(piece.blocks().iter().find(|(_, b)| *b == "air").unwrap().0);
+    for (block, found) in [("short_dry_grass", 1), ("stone", 0)] {
+        level.set(air.x, air.y, air.z, block);
+        assert_eq!(piece.find_in_chunk(&level, ChunkPos::new(0, 0)).len(), found, "{block}");
+    }
+}
+
+#[test]
+fn the_biomes_the_finders_ask_about_go_by_name() {
+    use mod_seedcrackerx_continued::scx_biome::{biomes, is_ocean};
+    use mod_seedcrackerx_continued::scx_level::biome_fixer_swap;
+    for name in ["ocean", "deep_ocean", "warm_ocean", "lukewarm_ocean", "deep_lukewarm_ocean", "cold_ocean", "deep_cold_ocean", "frozen_ocean", "deep_frozen_ocean"] {
+        assert!(is_ocean(biome_fixer_swap(name)), "{name}");
+    }
+    for name in ["beach", "river", "frozen_river", "plains", "desert", "swamp", "lush_caves", "sparse_jungle", "the_end"] {
+        assert!(!is_ocean(biome_fixer_swap(name)), "{name}");
+    }
+    assert_eq!((biome_fixer_swap("mangrove_swamp"), biome_fixer_swap("snowy_plains"), biome_fixer_swap("lush_caves")), (biomes::SWAMP, biomes::SNOWY_TUNDRA, biomes::THE_VOID));
 }
 
 #[test]

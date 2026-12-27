@@ -1,5 +1,11 @@
 # What changed
 
+## 0.5.2 (27 December 2026)
+
+- Desert temples, jungle temples and witch huts are recognised by a few telling blocks instead of their whole layout. One with
+  other parts broken or built over is found now too.
+- Removed the table of biome data the mod did not need.
+
 ## 0.5.1 (27 December 2026)
 
 - Finds saved on an earlier visit are used by themselves once it is clear that this is still the same world.

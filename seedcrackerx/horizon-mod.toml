@@ -1,6 +1,6 @@
 id = "seedcrackerx_continued"
 name = "SeedCrackerX Continued"
-version = "0.5.1"
+version = "0.5.2"
 description = "Works out a world's seed from the structures and dungeons you walk past, and outlines them. Works on 26.4, where servers no longer send the hash of the seed. Some servers do not allow seed crackers: check their rules first."
 authors = ["19MisterX98 and the SeedCrackerX contributors", "KaptainWutax, Neil and Matthew Bolan (SeedFinding)", "luhnox (Horizon port)", "ThribhuwanR (26.4.1 version)"]
 license = "MIT"
