@@ -181,3 +181,8 @@ The mod is in `seedcrackerx/`; the launcher takes no Rust files beside a mod's o
 ignored tests need chunks of a real world, which are not in this repository.
 
 This port to 26.4.1 was written with Claude; see [CREDITS.md](CREDITS.md).
+
+## Licence
+
+[MIT](LICENSE), like SeedCrackerX and luhnox's port. You may use, change and share it, as long as you keep the copyright notices of
+everyone who made it. [NOTICE.md](NOTICE.md) lists the originals and [CREDITS.md](CREDITS.md) says who did what.
