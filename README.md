@@ -97,6 +97,8 @@ ends, but new structures still get outlines.
 A seed that was found is saved for that world or server. On the next visit it is shown at once and nothing is searched. It stays until
 you ask for a change:
 
+- Without a seed yet, the finds of earlier visits are used once you are near them and the dungeons are still there. If three or more
+  are gone, the chat says that this looks like a different world and offers to start fresh.
 - What you find is held against the saved seed. If most of the last finds do not fit, the chat says so once: the server was probably
   reset.
 - `/seedcracker seed check` then forgets the old seed with everything found in the old world, and searches again with what you found
@@ -117,7 +119,8 @@ A world is known by the name of its folder, a server by its address.
 | `/seedcracker finder` | Lists what is looked for |
 | `/seedcracker finder type <NAME> ON` / `OFF` | Turns one kind of structure on or off |
 | `/seedcracker finder reload` | Reads the loaded chunks again |
-| `/seedcracker data restore` | Uses what was found on an earlier visit |
+| `/seedcracker data restore` | Uses what was found on an earlier visit, without waiting for the check that it is the same world |
+| `/seedcracker data fresh` | Drops what earlier visits found and keeps what this one did |
 | `/seedcracker data clear` | Forgets the seed and everything found in this world |
 
 The same settings are in Options > Mods.

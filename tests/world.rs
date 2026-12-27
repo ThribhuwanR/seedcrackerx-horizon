@@ -423,3 +423,63 @@ fn a_file_of_an_older_version_still_opens() {
     assert_eq!((visit.book.known(), visit.book.earlier), (None, 2));
     assert_eq!(visit.book.finds(&Features::new(MCVersion::latest())).len(), 2);
 }
+
+/// What is saved for a server is of the world being played when its dungeons are still there.
+#[test]
+fn saved_dungeons_tell_whether_it_is_the_same_world() {
+    use known::Verdict::{Changed, Same, Unsure};
+    let file = "dungeon;5201;0;24450\ndungeon;5208;-22;24168\ndungeon;5257;-5;24204\ndungeon;-3;-5;-20\nshipwreck;3;4\n";
+    let chunks = [(5201 >> 4, 24450 >> 4), (5208 >> 4, 24168 >> 4), (5257 >> 4, 24204 >> 4), (-1, -2)];
+    let open = || Visit::join(file).book;
+    let told = |there: &[bool]| {
+        let mut b = open();
+        b.visit.read((0, 0), false, 0);
+        for (c, t) in chunks.iter().zip(there) {
+            b.visit.read(*c, *t, 10);
+        }
+        b.visit.news(200)
+    };
+    assert_eq!(told(&[]), None);
+    assert_eq!(told(&[true]), None);
+    assert_eq!(told(&[true, true]), Some(Same));
+    assert_eq!(told(&[false, false]), None);
+    assert_eq!(told(&[false, false, false]), Some(Changed));
+    assert_eq!(told(&[true, true, true, false]), Some(Same));
+    assert_eq!(told(&[true, false, false, false]), Some(Changed));
+    // A spawner that comes a moment after its chunk counts, one broken later too, and it is said once.
+    let mut b = open();
+    for c in chunks {
+        b.visit.read(c, false, 10);
+    }
+    assert_eq!(b.visit.verdict(50), Unsure);
+    for c in chunks {
+        b.visit.read(c, true, 60);
+        b.visit.read(c, false, 70);
+    }
+    assert_eq!(b.visit.news(900), Some(Same));
+    assert_eq!(b.visit.news(901), None);
+    // With a seed known, the seed is what counts.
+    let mut b = Visit::join(&format!("{file}seed;5\n")).book;
+    for c in chunks {
+        b.visit.read(c, false, 10);
+    }
+    assert_eq!(b.visit.news(900), None);
+}
+
+/// Starting fresh keeps what this visit found, also after the old finds were taken in.
+#[test]
+fn starting_fresh_drops_only_the_old_finds() {
+    let mut v = Visit::join("dungeon;5201;0;24450\ndungeon;5208;-22;24168\n");
+    let add = |v: &Visit, line: &str| {
+        let d = save::read(line, &Features::new(MCVersion::latest())).unwrap();
+        v.storage.add_base_data(d, Arc::new(|_: &DataStorage| {}));
+    };
+    add(&v, "dungeon;5201;0;24450");
+    add(&v, "dungeon;9;20;30");
+    v.work();
+    v.book.save(&v.storage);
+    assert_eq!(v.book.fresh(&v.storage), 1);
+    v.work();
+    assert_eq!(v.book.save(&v.storage).as_deref(), Some("dungeon;9;20;30\n"));
+    assert_eq!(v.storage.base_data().len(), 1);
+}

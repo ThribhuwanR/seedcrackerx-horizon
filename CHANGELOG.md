@@ -1,5 +1,10 @@
 # What changed
 
+## 0.5.1 (27 December 2026)
+
+- Finds saved on an earlier visit are used by themselves once it is clear that this is still the same world.
+- The chat says when a server looks like a different world than last time, and offers to start fresh (`/seedcracker data fresh`).
+
 ## 0.5.0 (27 December 2026)
 
 - New name: **SeedCrackerX Continued**. Horizon sees it as a new mod, so remove the old one. To keep saved seeds, rename the folder

@@ -319,6 +319,16 @@ impl Session {
         n
     }
 
+    /// Drops what earlier visits found. Returns how many finds of this visit stay.
+    pub fn fresh(&mut self, host: &dyn ClientHost) -> usize {
+        let n = self.book.fresh(&self.storage);
+        self.control.delete_finders();
+        self.last_hint.clear();
+        self.save(host);
+        self.rescan();
+        n
+    }
+
     fn save(&mut self, host: &dyn ClientHost) {
         if let (Some(text), Some(f)) = (self.book.save(&self.storage), &self.file) {
             let _ = host.data_files().write(f, text.as_bytes());
@@ -337,8 +347,8 @@ impl Session {
             if let Some((seed, ..)) = session.book.known() {
                 say(host, seed_line("World seed, saved from an earlier visit: ${SEED}", seed));
             } else if session.book.earlier > 0 && session.settings.active {
-                let link = clickable("[Use them]", "green", TextClick::RunCommand("/seedcracker data restore".to_owned()), "/seedcracker data restore");
-                say(host, styled(&format!("{} finds are saved from an earlier visit. ", session.book.earlier), "white").append(link));
+                let link = clickable("[Use them now]", "green", TextClick::RunCommand("/seedcracker data restore".to_owned()), "/seedcracker data restore");
+                say(host, styled(&format!("{} finds are saved from an earlier visit. They are used once you are near them and this is still the same world. ", session.book.earlier), "white").append(link));
             }
             *slot = Some(session);
         }
@@ -390,6 +400,21 @@ impl Session {
     fn watch_seed(&mut self, host: &mut dyn ClientHost) {
         if self.book.learn(&self.storage) {
             self.save(host);
+        }
+        if self.book.known().is_none() {
+            match self.book.visit.news(self.ticks) {
+                Some(Verdict::Same) if self.book.earlier > 0 => {
+                    let n = self.restore();
+                    say_plain(host, &format!("Same world as on an earlier visit: using the {n} saved finds."));
+                }
+                Some(Verdict::Changed) => {
+                    let (there, gone) = self.book.visit.count(self.ticks);
+                    let link = clickable("[Start fresh]", "green", TextClick::RunCommand("/seedcracker data fresh".to_owned()), "/seedcracker data fresh");
+                    let line = format!("This looks like a different world: {gone} of the {} saved dungeons near you are not here. ", there + gone);
+                    say(host, styled(&line, "yellow").append(link));
+                }
+                _ => {}
+            }
         }
         if self.book.stopped_fitting() {
             let link = clickable("[Check and change it]", "green", TextClick::RunCommand("/seedcracker seed check".to_owned()), "/seedcracker seed check");
@@ -461,6 +486,7 @@ impl Session {
             }
         }
         // A cheap look at the palettes of what came.
+        let overworld = dimension_of(level.dimension_id()) == Dimension::Overworld;
         let start = Instant::now();
         while let Some(pos) = r.new.pop_front() {
             r.queued.remove(&pos);
@@ -470,6 +496,9 @@ impl Session {
                     if chunk.sections_with_block(host, *block).is_some_and(|s| !s.is_empty()) {
                         kinds |= bits;
                     }
+                }
+                if overworld {
+                    self.book.visit.read(pos, kinds & bit(FinderType::Dungeon) != 0, self.ticks);
                 }
                 scanner.send(Message::Came(pos, kinds));
             }

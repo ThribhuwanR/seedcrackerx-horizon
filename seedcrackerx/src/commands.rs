@@ -15,6 +15,7 @@ pub fn usages() -> Vec<Command> {
         " data bits",
         " data clear",
         " data restore",
+        " data fresh",
         " finder",
         " finder reload",
         " seed check",
@@ -78,6 +79,11 @@ pub fn run(host: &mut dyn ClientHost, session: &mut Option<Session>, words: &[&s
             let n = session.as_mut().map_or(0, Session::restore);
             let line = if n == 0 { "Nothing is saved for this world.".to_owned() } else { format!("Using {n} saved finds.") };
             say_plain(host, &line);
+            true
+        }
+        ["data", "fresh"] => {
+            let n = session.as_mut().map_or(0, |s| s.fresh(host));
+            say_plain(host, &format!("Dropped what earlier visits found. {n} find{} from this visit stay{}.", if n == 1 { "" } else { "s" }, if n == 1 { "s" } else { "" }));
             true
         }
         ["seed", "check"] => {

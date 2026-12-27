@@ -7,7 +7,7 @@ use super::scx_feature::FeatureData;
 use super::scx_features::Features;
 use super::scx_save as save;
 use super::scx_worldgen_random::WorldgenRandom;
-use std::collections::{BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
 /// Whether a world of this seed has it there.
@@ -83,6 +83,64 @@ impl Known {
     }
 }
 
+/// Whether what earlier visits found is of the world being played, when no seed is known to hold it against. A server keeps its
+/// address when it is reset, and one address can have several worlds. Each saved dungeon has a spawner, so a chunk that should have
+/// one and has none speaks against it.
+#[derive(Default)]
+pub struct Earlier {
+    /// The chunks with a saved dungeon, and for those that were read whether a spawner is there and on which tick it was read.
+    chunks: HashMap<(i32, i32), Option<(bool, u64)>>,
+    told: bool,
+}
+
+impl Earlier {
+    /// A server can send a chunk first and its spawner a little later, so one without counts after this many ticks.
+    const SURE: u64 = 100;
+
+    fn new<'a>(lines: impl IntoIterator<Item = &'a String>) -> Earlier {
+        let chunk = |l: &String| match l.split(';').collect::<Vec<_>>().as_slice() {
+            ["dungeon", x, _, z] => Some((x.parse::<i32>().ok()? >> 4, z.parse::<i32>().ok()? >> 4)),
+            _ => None,
+        };
+        Earlier { chunks: lines.into_iter().filter_map(chunk).map(|c| (c, None)).collect(), told: false }
+    }
+
+    /// A chunk of the overworld came or changed.
+    pub fn read(&mut self, chunk: (i32, i32), spawner: bool, tick: u64) {
+        if let Some(c) = self.chunks.get_mut(&chunk) {
+            // Once seen it counts, also when somebody breaks it now.
+            if !matches!(c, Some((true, _))) {
+                *c = Some((spawner, tick));
+            }
+        }
+    }
+
+    /// How many saved dungeons are still there, and how many are not.
+    pub fn count(&self, tick: u64) -> (usize, usize) {
+        let there = self.chunks.values().flatten().filter(|(s, _)| *s).count();
+        let gone = self.chunks.values().flatten().filter(|(s, at)| !s && tick >= at + Self::SURE).count();
+        (there, gone)
+    }
+
+    pub fn verdict(&self, tick: u64) -> Verdict {
+        let (there, gone) = self.count(tick);
+        // Players break spawners, so a few may be gone. In another world hardly any chunk has one.
+        if gone >= 3 && gone > there * 2 {
+            Verdict::Changed
+        } else if there >= 2 && there > gone {
+            Verdict::Same
+        } else {
+            Verdict::Unsure
+        }
+    }
+
+    /// The verdict, once when there is one.
+    pub fn news(&mut self, tick: u64) -> Option<Verdict> {
+        let v = self.verdict(tick);
+        (v != Verdict::Unsure && !std::mem::replace(&mut self.told, true)).then_some(v)
+    }
+}
+
 /// What is remembered of one world or server: the lines of its file, and the seed.
 pub struct Book {
     lines: BTreeSet<String>,
@@ -91,6 +149,9 @@ pub struct Book {
     /// Something is not in the file yet.
     unsaved: bool,
     known: Option<Known>,
+    /// The lines that were in the file when it was opened, and what speaks for them.
+    old: BTreeSet<String>,
+    pub visit: Earlier,
 }
 
 impl Book {
@@ -102,7 +163,8 @@ impl Book {
             storage.get_time_machine().set_known(k.seed);
         }
         let earlier = lines.iter().filter(|l| read(l).is_none()).count();
-        Book { lines, earlier, unsaved: false, known }
+        let visit = if known.is_none() { Earlier::new(&lines) } else { Earlier::default() };
+        Book { old: lines.clone(), lines, earlier, unsaved: false, known, visit }
     }
 
     /// The new text of the file, when it changed.
@@ -158,16 +220,34 @@ impl Book {
         if verdict == Verdict::Changed {
             let new: Vec<FeatureData> = storage.base_data().into_iter().filter(|d| !fits(d, seed)).collect();
             storage.clear();
-            *self = Book { lines: new.iter().filter_map(save::line).collect(), earlier: 0, unsaved: true, known: None };
-            for d in new {
-                storage.add_base_data(d, Arc::new(|s: &DataStorage| s.get_time_machine().poke(s, Some(Phase::Lifting))));
-            }
+            self.start_over(storage, new);
         }
         Some(verdict)
     }
 
+    /// Goes on with these finds alone.
+    fn start_over(&mut self, storage: &DataStorage, finds: Vec<FeatureData>) {
+        *self = Book { lines: finds.iter().filter_map(save::line).collect(), unsaved: true, ..Book::empty() };
+        for d in finds {
+            storage.add_base_data(d, Arc::new(|s: &DataStorage| s.get_time_machine().poke(s, Some(Phase::Lifting))));
+        }
+    }
+
+    /// Drops what earlier visits found and keeps what this one did. Returns how many finds stay.
+    pub fn fresh(&mut self, storage: &DataStorage) -> usize {
+        let new: Vec<FeatureData> = storage.base_data().into_iter().filter(|d| save::line(d).is_none_or(|l| !self.old.contains(&l))).collect();
+        let n = new.len();
+        storage.clear();
+        self.start_over(storage, new);
+        n
+    }
+
+    fn empty() -> Book {
+        Book { lines: BTreeSet::new(), earlier: 0, unsaved: false, known: None, old: BTreeSet::new(), visit: Earlier::default() }
+    }
+
     /// Forgets everything.
     pub fn clear(&mut self) {
-        *self = Book { lines: BTreeSet::new(), earlier: 0, unsaved: false, known: None };
+        *self = Book::empty();
     }
 }
