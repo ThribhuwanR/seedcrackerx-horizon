@@ -182,6 +182,12 @@ ignored tests need chunks of a real world, which are not in this repository.
 
 This port to 26.4.1 was written with Claude; see [CREDITS.md](CREDITS.md).
 
+## Something wrong?
+
+[Open an issue](https://github.com/ThribhuwanR/seedcrackerx-horizon/issues/new/choose): no seed found, a wrong seed, a structure that
+is not detected, a crash, or an idea. Add what `/seedcracker` says and your mod and Horizon versions. Issues are public, so leave out
+server addresses and seeds you want to keep private.
+
 ## Licence
 
 [MIT](LICENSE), like SeedCrackerX and luhnox's port. You may use, change and share it, as long as you keep the copyright notices of

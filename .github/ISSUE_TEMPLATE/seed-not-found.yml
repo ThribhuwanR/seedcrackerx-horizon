@@ -1,0 +1,56 @@
+name: Seed not found or wrong
+description: The mod found no seed, or one that doesn't match the world.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Some servers change their seeds so they can't be worked out. The mod can't do anything about that.
+        **Issues are public.** Leave out server addresses and seeds you want to keep private.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where were you playing?
+      options:
+        - Single player
+        - A LAN world I hosted
+        - A LAN world I joined
+        - A server
+    validations:
+      required: true
+  - type: dropdown
+    id: what
+    attributes:
+      label: What happened?
+      options:
+        - It says that no seed fits
+        - It found a seed, but /seed shows another one
+        - It keeps asking for more structures
+        - The search never ends
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: What does `/seedcracker` say?
+      description: Type it in the chat and copy the lines, or add a screenshot. It shows how many structures and dungeons were found.
+    validations:
+      required: true
+  - type: input
+    id: mod
+    attributes:
+      label: Mod version
+      placeholder: 0.5.1
+    validations:
+      required: true
+  - type: input
+    id: horizon
+    attributes:
+      label: Horizon version
+      placeholder: The Nightly's date or commit, from the launcher
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: For example whether the world was made in an older Minecraft version, or has other world generation mods or data packs.

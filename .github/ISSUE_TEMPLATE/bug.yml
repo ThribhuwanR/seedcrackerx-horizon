@@ -1,0 +1,57 @@
+name: Something else is broken
+description: A crash, a build error, wrong outlines, a structure that is not detected, chat spam, lag.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Issues are public.** Leave out server addresses and seeds you want to keep private."
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      options:
+        - The mod doesn't build in the launcher
+        - The game crashes
+        - A structure or dungeon is not detected
+        - Outlines
+        - Chat messages
+        - Lag or high processor use
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Screenshots help. For a structure that is not detected, say which kind and how far away you were.
+    validations:
+      required: true
+  - type: input
+    id: mod
+    attributes:
+      label: Mod version
+      placeholder: 0.5.1
+    validations:
+      required: true
+  - type: input
+    id: horizon
+    attributes:
+      label: Horizon version
+      placeholder: The Nightly's date or commit, from the launcher
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Windows 11
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods you use
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: For a crash, `logs/latest.log` from the game folder; for a build error, the text the launcher shows. Look through it for private things first.
+      render: text
