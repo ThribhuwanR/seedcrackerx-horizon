@@ -5,7 +5,7 @@ use super::scx_cracker_data::ProgressListener;
 use super::scx_cracker_dungeons::{Dungeons, LANES};
 use super::scx_cracker_lift::{self as lift, Outlook, Place};
 use super::scx_cracker_storage::DataStorage;
-use super::scx_feature::{Feature, FeatureData, StructureClass};
+use super::scx_feature::{DecoratorDetail, Detail, Feature, FeatureData, StructureClass};
 use super::scx_lcg::LCG;
 use super::scx_rand::ChunkRand;
 use super::scx_seeds::structure_seed;
@@ -34,6 +34,8 @@ struct State {
     told_likely: Option<i64>,
     /// How many structures the last search from structures had.
     last_lift: usize,
+    /// The number of structures for which it was said that nothing fits.
+    told_none: usize,
 }
 
 pub struct TimeMachine {
@@ -202,6 +204,8 @@ impl TimeMachine {
     pub const MOST_STRUCTURE_SEEDS: usize = 40_000;
     /// The search starts when fewer wrong seeds than this are expected to pass.
     pub const START_BELOW: f64 = 0.01;
+    /// How many dungeons are looked at when some of them may be wrong.
+    pub const ENOUGH_DUNGEONS: usize = 24;
     /// And a seed is certain below this.
     pub const CERTAIN_BELOW: f64 = 0.0001;
 
@@ -223,20 +227,34 @@ impl TimeMachine {
         // Some dungeons can be wrong (a spawner somebody moved, a room another one was built into). Each one left out makes
         // chance likelier, and as many may be as still rule it out, but never more than a quarter.
         let mut certain = wrong <= Self::CERTAIN_BELOW;
+        // Two dozen are enough to tell. With all of them a busy server could have more wrong ones than is worth trying.
+        let mut few = dungeons.to_vec();
+        few.sort_by_key(|d| !matches!(d.detail, Detail::Decorator(DecoratorDetail::DeepDungeon { .. })));
+        few.truncate(Self::ENOUGH_DUNGEONS);
         let mut misses = 0;
         while fits.is_empty() && !self.should_terminate() {
             misses += 1;
-            if misses > dungeons.len() / 4 || misses > 6 || Self::expected_wrong_but(seeds.len(), dungeons, misses) > Self::CERTAIN_BELOW {
+            if misses > few.len() / 4 || Self::expected_wrong_but(seeds.len(), &few, misses) > Self::CERTAIN_BELOW {
                 break;
             }
-            fits = self.fitting(&seeds, dungeons, misses);
+            fits = self.fitting(&seeds, &few, misses);
             certain = true;
         }
         if self.should_terminate() {
             return;
         }
         match fits.as_slice() {
-            [] => host.tell("No seed fits these dungeons and structures. One of them may have been changed by a player; keep exploring, or use /seedcracker data clear."),
+            [] => {
+                // Once for each number of structures: every new dungeon starts this search again.
+                let structures = Self::places(&data.base_data()).len();
+                if std::mem::replace(&mut lock(&self.state).told_none, structures) != structures {
+                    host.tell(if few.len() < Self::ENOUGH_DUNGEONS {
+                        "No seed fits these dungeons and structures. One of them may have been changed by a player; keep exploring, or use /seedcracker data clear."
+                    } else {
+                        "None of the seeds left fits the dungeons. One of the structures may be wrong, or this server changes its seeds so they can't be worked out."
+                    });
+                }
+            }
             [seed] => {
                 let new = {
                     let mut s = lock(&self.state);

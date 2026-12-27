@@ -483,3 +483,36 @@ fn starting_fresh_drops_only_the_old_finds() {
     assert_eq!(v.book.save(&v.storage).as_deref(), Some("dungeon;9;20;30\n"));
     assert_eq!(v.storage.base_data().len(), 1);
 }
+
+/// A busy server: many dungeons, and one in six of them changed. The right seed still comes out; dungeons placed by other seeds
+/// give none, and that is said once.
+#[test]
+fn many_dungeons_with_some_changed_still_give_the_seed() {
+    let features = Features::new(MCVersion::latest());
+    let seed = SEEDS[2];
+    let structures = play(&build(seed, &Plan { huts: 4, temples: 4, treasures: 2, trials: 1, dungeons: 0 })).storage.base_data();
+    for (placed_by, found) in [(seed, Some(seed)), (SEEDS[0], None)] {
+        let mut v = Visit::join("");
+        let add = |v: &Visit, d| v.storage.add_base_data(d, Arc::new(|s: &DataStorage| s.get_time_machine().poke(s, None)));
+        structures.iter().for_each(|d| {
+            add(&v, d.clone());
+        });
+        let mut dungeons = (0..200).map(|i| {
+            let deep = i % 3 != 0;
+            let at = dungeon(placed_by, 300 + i * 2, 40 + i % 7, deep);
+            let y = if i % 6 == 0 { at.y ^ 1 } else { at.y };
+            save::read(&format!("dungeon;{};{y};{}", at.x, at.z), &features).unwrap()
+        });
+        dungeons.by_ref().take(168).for_each(|d| {
+            add(&v, d);
+        });
+        v.work();
+        // More dungeons start the search again.
+        dungeons.for_each(|d| {
+            add(&v, d);
+            v.work();
+        });
+        assert_eq!(*v.host.found.lock().unwrap(), found, "{}", v.said());
+        assert_eq!(v.said().matches("changes its seeds").count(), usize::from(found.is_none()), "{}", v.said());
+    }
+}
