@@ -56,5 +56,5 @@ here, not to them. Their official versions are on [their GitHub page](https://gi
 
 ## Licence
 
-Everything here is under the MIT licence, as all the originals are. `LICENSE` has the text, and `NOTICE.md` the copyright notice of
-each original.
+Since 0.5.1 the mod is under the GNU GPL, version 3 or later (`LICENSE`). What comes from the originals stays under their MIT licence;
+`NOTICE.md` has its text and the copyright notice of each.
